@@ -13,9 +13,13 @@ import base64, json, os, sys, time, urllib.error, urllib.request
 
 OUT = os.environ.get("OUT_DIR", "assets-kit/photos/png")
 os.makedirs(OUT, exist_ok=True)
-MODEL = os.environ.get("MODEL", "gpt-image-2.5-flare")
-URL = ("https://tinplayground-resource.openai.azure.com/openai/deployments/"
-       f"{MODEL}/images/generations?api-version=2025-04-01-preview")
+BASE = "https://tinplayground-resource.openai.azure.com/openai/deployments/{}/images/generations?api-version=2025-04-01-preview"
+# Model per shot: sunburst renders skin and close detail best but writes slogans on walls,
+# so wide room and street scenes use flare. Set MODEL to force one model for every shot.
+FLARE, SUNBURST = "gpt-image-2.5-flare", "gpt-image-2.5-sunburst"
+WIDE_SCENES = {"pw-02", "pw-05", "pl-02", "pl-04", "ph-01", "ph-02"}
+def model_for(key):
+    return os.environ.get("MODEL") or (FLARE if key in WIDE_SCENES else SUNBURST)
 
 BLOCK = (
     "Unretouched candid snapshot taken by a friend with a Fujifilm X100V, not a stock photo or an ad. "
@@ -26,7 +30,8 @@ BLOCK = (
     "half-empty glasses, crumbs. Screens show ordinary blurred software (email, documents, spreadsheets, "
     "a design tool), never colorful abstract art. Unplanned, varied colors; no color-coordinated props, "
     "no decorative abstract shapes, no wall of plants, no perfectly styled interior. Deep focus, no creamy "
-    "bokeh, no cinematic grading, no glow, no HDR, no film grain. No text, no logos, no watermarks. "
+    "bokeh, no cinematic grading, no glow, no HDR, no film grain. Posters, mugs, packaging and signs are "
+    "blank or unreadable. No text, no slogans, no logos, no watermarks. "
     "Hands look natural with five fingers."
 )
 L, P = "1536x1024", "1024x1536"  # landscape 3:2, portrait 2:3
@@ -59,7 +64,7 @@ PHOTOS = {
 def gen(key):
     size, subject = PHOTOS[key]
     body = json.dumps({"prompt": subject + " " + BLOCK, "size": size, "n": 1, "quality": "high"}).encode()
-    req = urllib.request.Request(URL, data=body, headers={"Content-Type": "application/json", "api-key": "dummy"})
+    req = urllib.request.Request(BASE.format(model_for(key)), data=body, headers={"Content-Type": "application/json", "api-key": "dummy"})
     t = time.time()
     with urllib.request.urlopen(req, timeout=300) as r:
         item = json.load(r)["data"][0]
@@ -68,7 +73,7 @@ def gen(key):
         open(path, "wb").write(base64.b64decode(item["b64_json"]))
     else:
         urllib.request.urlretrieve(item["url"], path)
-    print(key, "ok", round(time.time() - t), "s", flush=True)
+    print(key, model_for(key), "ok", round(time.time() - t), "s", flush=True)
 
 
 keys = list(PHOTOS) if sys.argv[1:] == ["all"] else sys.argv[1:]
