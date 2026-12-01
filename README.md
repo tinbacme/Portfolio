@@ -13,6 +13,7 @@ Working repo for Tin Le's 2026 design portfolio and interview prep. Start with `
 | `site/` | Code for the live portfolio page: `index.html` plus `assets/`. Open `site/index.html` in a browser |
 | `inspiration/index.html` | Interactive inspiration board (open in a browser) |
 | `canvas/project/` | Source files of the Claude Design canvas (moodboard, homepage concept, 2021 portfolio boards, and the editable `TinPortfolio-*` boards the site is built from) |
+| `prompts/brand-art-direction.md` | Photography and illustration art direction for the slide template, with asset prompts keyed to the deck's image placeholder IDs |
 | `previous-portfolio/` | Slides from the 2021–22 portfolio: `help/` (Salesforce Help), `mup/` (Manage Users), `about/`, `btw/` |
 
 ## Live links (private to Tin)
