@@ -13,42 +13,46 @@ import base64, json, os, sys, time, urllib.error, urllib.request
 
 OUT = os.environ.get("OUT_DIR", "assets-kit/photos/png")
 os.makedirs(OUT, exist_ok=True)
+MODEL = os.environ.get("MODEL", "gpt-image-2.5-flare")
 URL = ("https://tinplayground-resource.openai.azure.com/openai/deployments/"
-       "gpt-image-2.5-flare/images/generations?api-version=2025-04-01-preview")
+       f"{MODEL}/images/generations?api-version=2025-04-01-preview")
 
 BLOCK = (
-    "Editorial lifestyle photograph, candid and unposed. Bright, airy, high-key exposure with "
-    "clean neutral daylight white balance (no golden, amber or sepia cast) and crisp true whites. "
-    "Vivid but natural color with realistic skin tones, medium contrast with open shadows, sharp "
-    "focus, shot on a 35mm lens. Color comes from real everyday objects and clothing, varied "
-    "naturally, not a coordinated palette. Real, lived-in, slightly imperfect. No text, no logos, "
-    "no watermarks, no brand names on devices, no staged poses, no stock-photo look, no film "
-    "grain, no haze. Natural hands with five fingers; any screens show only abstract shapes."
+    "Unretouched candid snapshot taken by a friend with a Fujifilm X100V, not a stock photo or an ad. "
+    "Bright available daylight, neutral white balance, crisp true whites, natural everyday color. "
+    "Ordinary-looking real people, not models: natural skin texture with pores, blemishes and wrinkles, "
+    "flyaway hair, creased clothes. Caught mid-moment, not looking at the camera, slightly off-center or "
+    "awkward crop, a little motion blur on moving hands. Real mundane clutter: cables, chargers, receipts, "
+    "half-empty glasses, crumbs. Screens show ordinary blurred software (email, documents, spreadsheets, "
+    "a design tool), never colorful abstract art. Unplanned, varied colors; no color-coordinated props, "
+    "no decorative abstract shapes, no wall of plants, no perfectly styled interior. Deep focus, no creamy "
+    "bokeh, no cinematic grading, no glow, no HDR, no film grain. No text, no logos, no watermarks. "
+    "Hands look natural with five fingers."
 )
 L, P = "1536x1024", "1024x1536"  # landscape 3:2, portrait 2:3
 
 PHOTOS = {
     # Work moments: making, thinking and collaborating
-    "pw-01": (P, "A product designer at a cluttered wooden desk sketching interface ideas in a notebook with a black fineliner, laptop open beside them, a matcha bowl and sticky notes, seen over the shoulder."),
-    "pw-02": (L, "Two designers standing at a wall of printed screens and sticky notes, one pointing at a sketch while the other laughs, afternoon window light, wide shot."),
-    "pw-03": (L, "Close-up of hands holding a phone prototype made of paper cut-outs over a green cutting mat with a steel ruler."),
-    "pw-04": (L, "Overhead shot of a desk: an open sketchbook with industrial design sketches, Copic markers, a mechanical pencil and a ceramic mug."),
-    "pw-05": (L, "A small studio team around a long table mid-discussion, laptops and printouts, one person drawing on a whiteboard in the background."),
-    "pw-06": (L, "Hands pinning a 3D-printed prototype part to a corkboard covered in reference photos."),
-    "pw-07": (P, "A designer in an orange sweater focused on a large monitor showing colorful abstract design-tool shapes, side profile."),
-    "pw-08": (P, "Detail of a workshop shelf with white foam models, rolls of paper and boxes with blank labels."),
-    "pw-09": (P, "A laptop on a sofa arm during a usability test: a participant's hand holding a phone, notes on a clipboard beside it."),
+    "pw-01": (P, "A South Asian man in his 50s with greying stubble and reading glasses, in a faded navy t-shirt, sketching interface ideas in a notebook at a cluttered desk with a laptop, a coffee mug and tangled charger cables, seen over his shoulder."),
+    "pw-02": (L, "Two coworkers at a wall of printed screens held up with masking tape: a tall Black woman in her 40s with short natural hair and a denim shirt points at a sketch while a stocky white man in his 30s with a beard and a grey hoodie laughs, wide shot of an ordinary office."),
+    "pw-03": (L, "Close-up of an older person's hands with visible veins and a wedding ring holding a paper phone prototype over a cutting mat with a steel ruler, scraps of paper and pencil shavings."),
+    "pw-04": (L, "Overhead shot of a messy desk: an open sketchbook with pencil product sketches, a few markers with caps off, a phone, a crumpled receipt and a half-drunk glass of water, a tattooed forearm resting on the page."),
+    "pw-05": (L, "A small team meeting around a long table in a plain office: an East Asian woman in her 50s with a grey bob, a young Latino man in a flannel shirt and a white woman in a wheelchair, laptops and printouts, one person writing on a whiteboard behind them."),
+    "pw-06": (L, "The hands of a young Black man in a rolled-up work shirt pinning a 3D-printed part to a corkboard covered in printouts and reference photos."),
+    "pw-07": (P, "A woman in her 30s wearing a headscarf and a mustard cardigan, focused on a large monitor showing a design tool with frames and layers panels, side profile, office desk with a water bottle and notebooks."),
+    "pw-08": (P, "Detail of a workshop shelf with dusty white foam models, rolls of paper, a glue gun and cardboard boxes with blank labels."),
+    "pw-09": (P, "A usability test on a sofa: a white woman in her 60s in a cardigan holds a phone while a young East Asian researcher takes notes on a clipboard beside her, a laptop on the sofa arm."),
     # Life moments: everyday life, big and small
-    "pl-01": (L, "A person crouching on a mossy trail to photograph a small flower with a film camera, Pacific Northwest forest, overcast soft light."),
-    "pl-02": (L, "Friends sharing bowls of pho at a small street-side table in Vietnam, steam rising, warm evening light."),
-    "pl-03": (L, "Hands whisking matcha in a ceramic bowl with a bamboo whisk on a sunny kitchen counter, close-up."),
-    "pl-04": (L, "A carry-on suitcase with a luggage tag by a big airport window, a plane taking off outside, early morning."),
-    "pl-05": (L, "A Vietnamese iced coffee with a metal phin filter on a cafe table, rainy street softly blurred behind."),
+    "pl-01": (L, "A heavyset man in his 50s in a rain jacket and beanie crouching on a muddy, mossy trail photographing a small flower with a film camera, Pacific Northwest forest, overcast."),
+    "pl-02": (L, "A Vietnamese family of three generations sharing bowls of pho at a plastic street-side table on low stools, the grandmother laughing, steam rising, early evening street with scooters."),
+    "pl-03": (L, "Close-up of a teenager's hands with chipped nail polish whisking matcha in a ceramic bowl on a kitchen counter, dishes in the sink behind."),
+    "pl-04": (L, "A scuffed carry-on suitcase with a luggage tag by a big airport window, a plane taking off outside, early morning, a paper coffee cup on the floor."),
+    "pl-05": (L, "A Vietnamese iced coffee with a metal phin filter on a worn cafe table, rainy street with scooters blurred behind the window."),
     # Hybrid moments: where work and life meet
-    "ph-01": (L, "A person working on a laptop covered in colorful stickers, sitting cross-legged on a sofa with a blanket, plants and a desk lamp nearby."),
-    "ph-02": (L, "A kitchen table turned studio: laptop, sketchbook, a half-eaten breakfast and a cat walking across the table."),
-    "ph-03": (L, "Someone sketching in a notebook on a train by the window, green landscape rushing past."),
-    "ph-04": (L, "A balcony desk at golden hour with a laptop, headphones and a small 3D-printed prototype."),
+    "ph-01": (L, "A young Black person with locs in an oversized striped shirt working on a laptop cross-legged on a sofa, a mug and a phone charger nearby, a slightly messy living room."),
+    "ph-02": (L, "A dad in his 40s working on a laptop at the kitchen table while his young daughter draws beside him, breakfast plates and a cereal box on the table."),
+    "ph-03": (L, "An older Japanese man with white hair in a beige jacket sketching in a small notebook on a commuter train by the window."),
+    "ph-04": (L, "A balcony desk in the afternoon: a curvy Latina woman in her 30s with headphones around her neck turning a small 3D-printed prototype in her hands next to her laptop."),
 }
 
 

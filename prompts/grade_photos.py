@@ -5,7 +5,7 @@ Measured target (CIELAB, from the photography reference set): L* percentiles
 Each photo is tone-mapped 80% of the way toward REF_L, chroma is raised toward 18.2
 (max 1.5x), red/green balance is nudged toward the target, and highlights are kept neutral.
 
-    python3 prompts/grade_photos.py in.png [more.png ...] --out assets-kit/photos/graded
+    python3 prompts/grade_photos.py in.png [more.png ...] --out assets-kit/photos/graded [--camera]
 """
 import argparse, os
 import numpy as np
@@ -48,14 +48,48 @@ def grade(img, strength=0.8, chroma_target=18.2, a_target=5.8, hi_b=5.0):
     return Image.fromarray(out.astype(np.uint8))
 
 
+def camera_pass(img, grain=3.0, vignette=0.12, fringe=1.0, seed=0):
+    """Add the sensor and lens character generated images lack: fine luminance grain,
+    a light vignette, slight lateral colour fringing toward the edges and a soft
+    optical blur under it. Kept subtle so it reads as a camera, not a filter."""
+    from PIL import ImageFilter
+    rng = np.random.default_rng(seed)
+    im = img.convert("RGB").filter(ImageFilter.GaussianBlur(0.45))
+    arr = np.asarray(im).astype(float)
+    h, w, _ = arr.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2)) / np.sqrt(2)
+    if fringe:
+        # shift red outward and blue inward by up to `fringe` px at the corners
+        for ch, sgn in ((0, 1), (2, -1)):
+            sx = (xx - w / 2) * (1 + sgn * fringe * r / (w / 2))
+            sy = (yy - h / 2) * (1 + sgn * fringe * r / (h / 2))
+            ix = np.clip(np.round(sx + w / 2), 0, w - 1).astype(int)
+            iy = np.clip(np.round(sy + h / 2), 0, h - 1).astype(int)
+            arr[..., ch] = arr[iy, ix, ch]
+    arr *= (1 - vignette * r ** 2)[..., None]
+    lum_noise = rng.normal(0, grain, (h, w))
+    lum_noise = np.asarray(Image.fromarray(np.clip(lum_noise * 10 + 128, 0, 255).astype(np.uint8))
+                           .filter(ImageFilter.GaussianBlur(0.6))).astype(float)
+    lum_noise = (lum_noise - 128) / 10
+    mid = 1 - np.abs(arr.mean(-1) / 127.5 - 1) ** 2      # grain shows most in midtones
+    arr += (lum_noise * (0.5 + mid))[..., None]
+    out = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    return out.filter(ImageFilter.UnsharpMask(radius=1.2, percent=35, threshold=2))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+")
     ap.add_argument("--out", default="assets-kit/photos/graded")
     ap.add_argument("--strength", type=float, default=0.8)
+    ap.add_argument("--camera", action="store_true", help="add subtle grain, vignette and lens fringing")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     for f in args.files:
         name = os.path.splitext(os.path.basename(f))[0]
-        grade(Image.open(f), strength=args.strength).save(os.path.join(args.out, name + ".png"))
+        out = grade(Image.open(f), strength=args.strength)
+        if args.camera:
+            out = camera_pass(out)
+        out.save(os.path.join(args.out, name + ".png"))
         print(name, "graded")
