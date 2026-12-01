@@ -1,0 +1,61 @@
+"""Colour-grade brand photos to match the reference look: bright, clean whites, vivid but natural.
+
+Measured target (CIELAB, from the photography reference set): L* percentiles
+0/5/25/50/75/95/100 = REF_L, mean chroma 18.2, mean a* +5.8, highlights b* ~5.
+Each photo is tone-mapped 80% of the way toward REF_L, chroma is raised toward 18.2
+(max 1.5x), red/green balance is nudged toward the target, and highlights are kept neutral.
+
+    python3 prompts/grade_photos.py in.png [more.png ...] --out assets-kit/photos/graded
+"""
+import argparse, os
+import numpy as np
+from PIL import Image
+
+PCT = [0, 5, 25, 50, 75, 95, 100]
+REF_L = np.array([0.0, 10.67, 41.1, 63.77, 79.96, 90.35, 99.93])
+def srgb_to_lab(rgb):
+    c = rgb/255.0
+    c = np.where(c<=0.04045, c/12.92, ((c+0.055)/1.055)**2.4)
+    M = np.array([[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]])
+    xyz = c @ M.T / np.array([0.95047,1.0,1.08883])
+    f = np.where(xyz>0.008856, np.cbrt(xyz), 7.787*xyz+16/116)
+    L = 116*f[...,1]-16; a = 500*(f[...,0]-f[...,1]); b = 200*(f[...,1]-f[...,2])
+    return np.stack([L,a,b],-1)
+def lab_to_srgb(lab):
+    L,a,b = lab[...,0],lab[...,1],lab[...,2]
+    fy=(L+16)/116; fx=fy+a/500; fz=fy-b/200
+    f=np.stack([fx,fy,fz],-1)
+    xyz=np.where(f**3>0.008856, f**3, (f-16/116)/7.787)*np.array([0.95047,1.0,1.08883])
+    Mi=np.array([[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.2040,1.0570]])
+    c=xyz@Mi.T
+    c=np.where(c<=0.0031308, 12.92*c, 1.055*np.clip(c,0,None)**(1/2.4)-0.055)
+    return np.clip(c*255,0,255)
+
+
+def grade(img, strength=0.8, chroma_target=18.2, a_target=5.8, hi_b=5.0):
+    rgb = np.asarray(img.convert("RGB")).astype(float)
+    lab = srgb_to_lab(rgb.reshape(-1, 3))
+    L, a, b = lab[:, 0], lab[:, 1], lab[:, 2]
+    src = np.percentile(L, PCT)
+    dst = np.maximum.accumulate(src + strength * (REF_L - src))
+    L2 = np.interp(L, src, dst)
+    k = np.clip(chroma_target / max(np.hypot(a, b).mean(), 1e-3), 1.0, 1.5)
+    a2, b2 = a * k, b * k
+    a2 += strength * 0.5 * (a_target - a2.mean())
+    w = np.clip((L2 - 70) / 20, 0, 1)
+    b2 = b2 * (1 - w) + (np.sign(b2) * np.minimum(np.abs(b2), hi_b)) * w
+    out = lab_to_srgb(np.stack([L2, a2, b2], -1)).reshape(rgb.shape)
+    return Image.fromarray(out.astype(np.uint8))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("files", nargs="+")
+    ap.add_argument("--out", default="assets-kit/photos/graded")
+    ap.add_argument("--strength", type=float, default=0.8)
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    for f in args.files:
+        name = os.path.splitext(os.path.basename(f))[0]
+        grade(Image.open(f), strength=args.strength).save(os.path.join(args.out, name + ".png"))
+        print(name, "graded")

@@ -26,7 +26,7 @@ Art direction for photography and illustration in the Tin Le slide template, wit
 Candid, warm and a little imperfect: real work and real life rather than staged scenes.
 
 - **Light:** natural light first. When there isn't any, use soft, diffused light that still looks natural.
-- **Color:** true to life, slightly bright and fresh. In editing, lift exposure a little and add a touch of saturation; don't let it look heavily edited.
+- **Color:** bright, airy and high-key, with clean neutral daylight white balance and crisp true whites. Vivid but natural color, realistic skin, open shadows. No golden or amber cast, no haze. Measured target (CIELAB): midtone L\* around 64, mean L\* around 59, mean chroma around 18, highlights close to neutral (b\* around 5).
 - **Finish:** clean. Not heavy grain, not hyper-glossy.
 - **Framing:** mix wide, people-focused scenes with close-ups of hands, tools and objects. Use unexpected angles and crops that bring the viewer closer.
 - **Props and surroundings:** clothing, objects and spaces that echo the palette: cream, ink, and pops of orange, pink and green.
@@ -45,7 +45,7 @@ Candid, warm and a little imperfect: real work and real life rather than staged 
 Paste this after every photography subject prompt:
 
 ```
-Candid documentary-style photograph, natural window light (or soft diffused light), true-to-life color with slightly lifted exposure and gentle saturation, clean finish with no heavy grain and no gloss, relaxed composition, shallow-to-medium depth of field, warm cream and near-black tones with small accents of orange (#FF712E), pink (#FF89C3) and green (#0BB44F) in props or clothing. Real, lived-in, slightly imperfect. No text, no logos, no watermarks, no brand names on devices, no staged poses, no stock-photo look.
+Editorial lifestyle photograph, candid and unposed. Bright, airy, high-key exposure with clean neutral daylight white balance (no golden, amber or sepia cast) and crisp true whites. Vivid but natural color with realistic skin tones, medium contrast with open shadows, sharp focus, shot on a 35mm lens. Color comes from real everyday objects and clothing, varied naturally, not a coordinated palette. Real, lived-in, slightly imperfect. No text, no logos, no watermarks, no brand names on devices, no staged poses, no stock-photo look, no film grain, no haze. Natural hands with five fingers; any screens show only abstract shapes.
 ```
 
 Use 3:2 landscape (1536x1024) unless the placeholder is portrait; then use 2:3 (1024x1536).
@@ -134,12 +134,12 @@ Add the background (`on a solid near-black #1E1B1B background`, `on a solid oran
 
 **Illustrations:** `python3 prompts/gen_illustrations.py il-01 il-02 …` (run from the repo root) generates them with Azure OpenAI `gpt-image-2.5-flare` and writes PNGs to `assets-kit/illustrations/`. Add new IDs to the `P` dictionary in the script. The first set, `il-01` to `il-06`, is in `assets-kit/illustrations/` (WebP) and already fills the placeholders on the Modes and Illustration themes slides. Upload PNG or JPG to Figma Slides: WebP uploads came through blank.
 
-**Photography:** `python3 prompts/gen_photos.py all` (or specific IDs such as `pw-03 pl-02`) generates each photo at its placeholder's aspect ratio. Set `OUT_DIR` to choose where the PNGs go and `SKIP_EXISTING=1` to resume a run. The first set (`pw-01` to `pw-09`, `pl-01` to `pl-05`, `ph-01` to `ph-04`) is in `assets-kit/photos/` (WebP). PW-01 to 09, PL-01 and PH-01 fill the deck's placeholders; PL-02 to 05 and PH-02 to 04 are spares. Watch for sameness across a set: the first run put a green sweater on almost everyone, so vary wardrobe in the subject line (for example "wearing a cream linen shirt") when you regenerate.
+**Photography:** `python3 prompts/gen_photos.py all` (or specific IDs such as `pw-03 pl-02`) generates each photo at its placeholder's aspect ratio. Set `OUT_DIR` to choose where the PNGs go and `SKIP_EXISTING=1` to resume a run. The first set (`pw-01` to `pw-09`, `pl-01` to `pl-05`, `ph-01` to `ph-04`) is in `assets-kit/photos/` (WebP), already graded with `grade_photos.py`. It was generated with an earlier prompt that came out too dark and golden; the prompt block above is the corrected one. PW-01 to 09, PL-01 and PH-01 fill the deck's placeholders; PL-02 to 05 and PH-02 to 04 are spares. Watch for sameness across a set: the first run put a green sweater on almost everyone, so vary wardrobe in the subject line (for example "wearing a cream linen shirt") when you regenerate.
 
 The older scripts in this folder (`objects_3d_prompts.sh`, `style10.sh` and others) call `tools/gen_new.py` (text to image) and `tools/gen_edit.py` (image plus reference). Those helpers lived in an earlier session's scratchpad and aren't in this repo. To use the prompts above:
 
 1. Build the full prompt: subject prompt + shared block (+ background and mode for illustrations).
 2. Generate at the placeholder's aspect ratio. Name the file after the ID, e.g. `assets-kit/pw-02.webp`.
-3. Edit photos lightly: a little more exposure, a touch of saturation.
+3. Grade every photo with `python3 prompts/grade_photos.py <files> --out <folder>`. It maps tones and color toward the measured reference look: brighter midtones, more vivid color, neutral highlights.
 4. In the deck, select the placeholder frame named `Image placeholder · … PW-02`, set the image as its fill, and delete the label text inside it.
 5. Once a generated image is approved, keep it as the reference for later image-to-image prompts in the same series, so the series stays consistent.

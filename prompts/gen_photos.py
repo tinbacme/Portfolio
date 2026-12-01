@@ -4,7 +4,8 @@ Prompts follow prompts/brand-art-direction.md: subject + shared photo block.
 Run from the repo root:
     python3 prompts/gen_photos.py pw-01 pl-02        # specific IDs
     python3 prompts/gen_photos.py all                # every ID below
-Writes PNGs to OUT_DIR (default assets-kit/photos/png). The api-key header is a
+Writes PNGs to OUT_DIR (default assets-kit/photos/png). Run grade_photos.py on the
+results to match the reference colour grade. The api-key header is a
 placeholder: the cloud session's proxy injects the real credential. The resource
 allows one image request at a time, so 429s are retried after 35 s.
 """
@@ -16,13 +17,13 @@ URL = ("https://tinplayground-resource.openai.azure.com/openai/deployments/"
        "gpt-image-2.5-flare/images/generations?api-version=2025-04-01-preview")
 
 BLOCK = (
-    "Candid documentary-style photograph, natural window light (or soft diffused light), "
-    "true-to-life color with slightly lifted exposure and gentle saturation, clean finish with "
-    "no heavy grain and no gloss, relaxed composition, shallow-to-medium depth of field, warm "
-    "cream and near-black tones with small accents of orange (#FF712E), pink (#FF89C3) and "
-    "green (#0BB44F) in props or clothing. Real, lived-in, slightly imperfect. No text, no "
-    "logos, no watermarks, no brand names on devices, no staged poses, no stock-photo look. "
-    "Natural hands with five fingers, realistic skin, any screens show only abstract shapes."
+    "Editorial lifestyle photograph, candid and unposed. Bright, airy, high-key exposure with "
+    "clean neutral daylight white balance (no golden, amber or sepia cast) and crisp true whites. "
+    "Vivid but natural color with realistic skin tones, medium contrast with open shadows, sharp "
+    "focus, shot on a 35mm lens. Color comes from real everyday objects and clothing, varied "
+    "naturally, not a coordinated palette. Real, lived-in, slightly imperfect. No text, no logos, "
+    "no watermarks, no brand names on devices, no staged poses, no stock-photo look, no film "
+    "grain, no haze. Natural hands with five fingers; any screens show only abstract shapes."
 )
 L, P = "1536x1024", "1024x1536"  # landscape 3:2, portrait 2:3
 
