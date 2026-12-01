@@ -134,6 +134,8 @@ Add the background (`on a solid near-black #1E1B1B background`, `on a solid oran
 
 **Illustrations:** `python3 prompts/gen_illustrations.py il-01 il-02 …` (run from the repo root) generates them with Azure OpenAI `gpt-image-2.5-flare` and writes PNGs to `assets-kit/illustrations/`. Add new IDs to the `P` dictionary in the script. The first set, `il-01` to `il-06`, is in `assets-kit/illustrations/` (WebP) and already fills the placeholders on the Modes and Illustration themes slides. Upload PNG or JPG to Figma Slides: WebP uploads came through blank.
 
+**Photography:** `python3 prompts/gen_photos.py all` (or specific IDs such as `pw-03 pl-02`) generates each photo at its placeholder's aspect ratio. Set `OUT_DIR` to choose where the PNGs go and `SKIP_EXISTING=1` to resume a run. The first set (`pw-01` to `pw-09`, `pl-01` to `pl-05`, `ph-01` to `ph-04`) is in `assets-kit/photos/` (WebP). PW-01 to 09, PL-01 and PH-01 fill the deck's placeholders; PL-02 to 05 and PH-02 to 04 are spares. Watch for sameness across a set: the first run put a green sweater on almost everyone, so vary wardrobe in the subject line (for example "wearing a cream linen shirt") when you regenerate.
+
 The older scripts in this folder (`objects_3d_prompts.sh`, `style10.sh` and others) call `tools/gen_new.py` (text to image) and `tools/gen_edit.py` (image plus reference). Those helpers lived in an earlier session's scratchpad and aren't in this repo. To use the prompts above:
 
 1. Build the full prompt: subject prompt + shared block (+ background and mode for illustrations).
