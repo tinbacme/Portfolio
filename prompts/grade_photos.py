@@ -2,8 +2,10 @@
 
 Measured target (CIELAB, from the photography reference set): L* percentiles
 0/5/25/50/75/95/100 = REF_L, mean chroma 18.2, mean a* +5.8, highlights b* ~5.
-Each photo is tone-mapped 80% of the way toward REF_L, chroma is raised toward 18.2
-(max 1.5x), red/green balance is nudged toward the target, and highlights are kept neutral.
+Each photo is tone-mapped 80% of the way toward REF_L, its white balance (mean a*, b*) is
+moved part of the way toward +5.8 / +12.5 (a gentle warm shift), chroma is raised toward 18.2 (max 2x), and
+near-white highlights are pulled to clean, faintly warm whites (b* about +5);
+skies and coloured objects keep their colour.
 
     python3 prompts/grade_photos.py in.png [more.png ...] --out assets-kit/photos/graded [--camera]
 """
@@ -32,18 +34,24 @@ def lab_to_srgb(lab):
     return np.clip(c*255,0,255)
 
 
-def grade(img, strength=0.8, chroma_target=18.2, a_target=5.8, hi_b=5.0):
+def grade(img, strength=0.8, chroma_target=18.2, a_target=5.8, b_target=12.5, hi_b=5.0):
     rgb = np.asarray(img.convert("RGB")).astype(float)
     lab = srgb_to_lab(rgb.reshape(-1, 3))
     L, a, b = lab[:, 0], lab[:, 1], lab[:, 2]
     src = np.percentile(L, PCT)
     dst = np.maximum.accumulate(src + strength * (REF_L - src))
     L2 = np.interp(L, src, dst)
-    k = np.clip(chroma_target / max(np.hypot(a, b).mean(), 1e-3), 1.0, 1.5)
-    a2, b2 = a * k, b * k
-    a2 += strength * 0.5 * (a_target - a2.mean())
-    w = np.clip((L2 - 70) / 20, 0, 1)
-    b2 = b2 * (1 - w) + (np.sign(b2) * np.minimum(np.abs(b2), hi_b)) * w
+    # white balance: move mean a*/b* part of the way toward the reference
+    a2 = a + strength * 0.5 * (a_target - a.mean())
+    b2 = b + strength * 0.35 * (b_target - b.mean())
+    # vividness: scale chroma toward the reference (max 2x)
+    C = np.hypot(a2, b2)
+    k = 1 + strength * (np.clip(chroma_target / max(C.mean(), 1e-3), 1.0, 2.0) - 1)
+    a2, b2 = a2 * k, b2 * k
+    # highlights: clean, faintly warm whites (b* near hi_b), never blue or yellow
+    w = np.clip((L2 - 70) / 20, 0, 1) * np.clip(1 - np.hypot(a, b) / 12, 0, 1)  # near-whites only
+    a2 = a2 * (1 - 0.6 * w)
+    b2 = b2 * (1 - w) + (0.4 * b2 + 0.6 * hi_b) * w
     out = lab_to_srgb(np.stack([L2, a2, b2], -1)).reshape(rgb.shape)
     return Image.fromarray(out.astype(np.uint8))
 

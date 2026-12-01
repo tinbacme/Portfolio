@@ -55,7 +55,7 @@ PHOTOS = {
     "pl-05": (L, "A Vietnamese iced coffee with a metal phin filter on a worn cafe table, rainy street with scooters blurred behind the window."),
     # Hybrid moments: where work and life meet
     "ph-01": (L, "A young Black person with locs in an oversized striped shirt working on a laptop cross-legged on a sofa, a mug and a phone charger nearby, a slightly messy living room."),
-    "ph-02": (L, "A dad in his 40s working on a laptop at the kitchen table while his young daughter draws beside him, breakfast plates and a cereal box on the table."),
+    "ph-02": (L, "A man in his 40s with a receding hairline working on a laptop at a kitchen table cluttered with breakfast plates and a plain cereal box, his partner refilling a coffee mug in the background."),
     "ph-03": (L, "An older Japanese man with white hair in a beige jacket sketching in a small notebook on a commuter train by the window."),
     "ph-04": (L, "A balcony desk in the afternoon: a curvy Latina woman in her 30s with headphones around her neck turning a small 3D-printed prototype in her hands next to her laptop."),
 }
