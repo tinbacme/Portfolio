@@ -1,110 +1,84 @@
-"""Generate brand photography (PW / PL / PH) as one cohesive shoot, with Azure OpenAI image models.
+"""Generate brand photography (PW / PL / PH) in the sun-washed film style, with Azure OpenAI image models.
 
-Every prompt = LOOK (shared camera, light and styling) + the set it happens in + the shot.
-Shots in the same set are generated against that set's hero photo as a reference image,
-so the room, windows and light carry through like one real photo shoot:
-
-    studio  hero pw-02  ->  pw-01, pw-03 ... pw-09
-    home    hero ph-01  ->  ph-02, ph-04, pl-03
-    out     no hero (outdoors and travel share the look, not a room)
+Every prompt = the shot + STYLE (Tin's photography brief). The reference photos in
+prompts/refs/sunwashed/ are sent with every request through the image-edit endpoint, so
+the model matches their light, color and film texture (not their subjects).
 
 Run from the repo root:
-    python3 prompts/gen_photos.py all            # heroes first, then the rest
-    python3 prompts/gen_photos.py pw-03 ph-02    # specific IDs (their hero must exist in OUT_DIR)
+    python3 prompts/gen_photos.py all            # every shot
+    python3 prompts/gen_photos.py pw-03 pl-02    # specific IDs
 Writes PNGs to OUT_DIR (default assets-kit/photos/png); SKIP_EXISTING=1 resumes a run.
-Then run grade_photos.py --camera on the results. The api-key header is a placeholder:
-the cloud session's proxy injects the real credential. The resource allows one image
-request at a time, so 429s are retried after 35 s.
+Then grade with: python3 prompts/grade_photos.py <files> --profile film --camera
+The api-key header is a placeholder: the cloud session's proxy injects the real
+credential. The resource allows one image request at a time, so 429s are retried after 35 s.
 """
-import base64, os, sys, time
+import base64, glob, os, sys, time
 import requests
 
 OUT = os.environ.get("OUT_DIR", "assets-kit/photos/png")
 os.makedirs(OUT, exist_ok=True)
 HOST = "https://tinplayground-resource.openai.azure.com/openai/deployments/{}/images/{}?api-version=2025-04-01-preview"
-FLARE, SUNBURST = "gpt-image-2.5-flare", "gpt-image-2.5-sunburst"
+MODEL = os.environ.get("MODEL", "gpt-image-2.5-sunburst")
 HEADERS = {"api-key": "dummy"}
+HERE = os.path.dirname(os.path.abspath(__file__))
+REFS = sorted(glob.glob(os.path.join(HERE, "refs", "sunwashed", "*.webp")))
 
-# Shared camera, light and styling: what makes the set look like one shoot.
-LOOK = (
-    "Unretouched candid snapshot taken by a friend on a Fujifilm X100V, not a stock photo, not an ad, "
-    "not a staged shoot. Available daylight from big windows on one side, soft shadows, neutral white "
-    "balance, natural everyday color. Ordinary-looking real people, not models: natural skin texture "
-    "with pores, blemishes and wrinkles, flyaway hair, creased clothes, relaxed unposed expressions, "
-    "caught mid-moment and not looking at the camera. Slightly off-center, imperfect framing; a little "
-    "motion blur on moving hands is fine. Lived-in, not messy: a few real everyday things in view, like "
-    "a charger cable, a used mug or a folded receipt, but no piles of clutter. Clothes in a neutral base "
-    "of white, oatmeal, cream, denim, navy and grey, with at most one accent piece. Screens show softly "
-    "blurred ordinary software. Posters, mugs, packaging and signs are blank or unreadable. No text, no "
-    "slogans, no logos, no watermarks. No glossy or polished look, no perfect skin, no cinematic grading, "
-    "no heavy bokeh, no HDR, no film grain."
+REF_NOTE = (
+    "Use the attached reference photos only for their light, color treatment, film texture and mood. "
+    "Do not copy their subjects, objects, people or places. "
 )
 
-SETS = {
-    "studio": (
-        "Setting: the same bright Portland design studio in a converted warehouse: white-painted brick walls, "
-        "tall black steel-framed windows, pale oak work tables, a polished concrete floor, a few large "
-        "green plants, neat rows of printouts and sketches pinned to a wall."
-    ),
-    "home": (
-        "Setting: the same light-filled Portland apartment: white walls, pale oak floors, an oatmeal linen "
-        "sofa, a round oak dining table, a few plants and framed prints, tall windows."
-    ),
-    "out": "Setting: outdoors or on the move, in the same soft natural daylight and calm, uncluttered framing.",
-}
+# Tin's photography brief.
+STYLE = """Visual construction: a minimal, candid moment with 1 subject maximum. The scene feels unforced and related to the subject, not overly constructed. No extra objects that compete with the subject, but the environment itself feels rich, intentional and designed.
+Core principle: capture a moment, not a story. A real-life snapshot: immediate, effortless and observed rather than explained. Simplify to a single, simple, tasteful visual moment.
+Lighting (most important): natural sunlight. Bright, warm, clean highlights with natural color warmth. Directional, realistic light like a bright summer day. Few shadows, sharp, crisp and intentional, creating depth and contrast. Light creates shape and dimension, never flat.
+Color: sun-washed tones without a harsh warm tint. Slightly faded, matte, film-like color. Gentle desaturation that keeps warmth and life. Whites lean warm, not blue. Colors found in nature: charcoal instead of pure black, greens, browns, yellows, oranges, teals, blues. Layered, environmental color; never oversaturated or artificial.
+Contrast and tone: low to moderate contrast with a soft tonal rolloff but real depth. Blacks are rich charcoal, not flat gray; shadows give structure. Highlights soft and slightly glowing, never blown out. Sun-faded but dimensional, never dull or flat.
+Composition: minimal and uncluttered, 1 subject, no unnecessary props. Slightly imperfect, candid framing, off-center and mid-moment. Strong negative space balanced with environmental presence, inside a thoughtfully designed space.
+Environment: a real-world place that feels lived-in, tactile and visually interesting: textured materials (tile, wood, concrete, plaster, fabric), regional character, design-forward spaces. The background supports the subject and feels alive, never plain or generic.
+Texture: subtle film softness with a gentle glow, slight haze or bloom in highlights, clarity kept, a soft tactile finish. No artificial effects.
+Mood: warm, relaxed and effortless; modern, youthful and editorial. Light and airy with depth.
+Never: cluttered or busy scenes, multiple competing subjects, literal storytelling, stock-photo compositions, plain or generic environments, studio lighting, posed or artificial compositions, text, logos or watermarks."""
 
 L, P = "1536x1024", "1024x1536"  # landscape 3:2, portrait 2:3
 
-# id: (size, set, model, shot). Accent pieces rotate between orange, pink and green.
+# One subject per shot: objects, tools, architecture and animals first; people only where the shot needs them.
 PHOTOS = {
     # Work moments: making, thinking and collaborating
-    "pw-02": (L, "studio", FLARE, "Wide shot: a tall Black woman in her 40s with short natural hair, in a denim shirt and a burnt-orange scarf, points at a sketch pinned to the wall while a stocky white man in his 30s with a beard and a grey sweater laughs."),
-    "pw-01": (P, "studio", SUNBURST, "Over the shoulder of a South Asian man in his 50s with greying stubble and reading glasses, in a navy sweater, sketching interface ideas in a notebook at an oak table, a laptop and a ceramic mug beside him."),
-    "pw-03": (L, "studio", SUNBURST, "Close-up of an older person's hands with a wedding ring holding a paper phone prototype over a green cutting mat with a steel ruler and a few neat paper scraps."),
-    "pw-04": (L, "studio", SUNBURST, "Overhead shot of an oak table: an open sketchbook with pencil product sketches, three markers, a phone and a glass of water, a tattooed forearm in a white t-shirt resting on the page."),
-    "pw-05": (L, "studio", FLARE, "Wide shot of a small team meeting at a long oak table: an East Asian woman in her 50s with a grey bob, a young Latino man in an oatmeal knit, and a white woman in a wheelchair wearing a soft pink cardigan, laptops and a few printouts, one person writing on a whiteboard behind them."),
-    "pw-06": (L, "studio", SUNBURST, "A young Black man in a chambray work shirt pinning a small 3D-printed part to the corkboard wall among neat printouts and reference photos."),
-    "pw-07": (P, "studio", SUNBURST, "Side profile of a woman in her 30s in a sage-green headscarf and a cream sweater, focused on a large monitor showing a design tool, by the tall windows."),
-    "pw-08": (P, "studio", SUNBURST, "Detail of a pale oak shelf in the studio: white foam models, rolls of paper, a few plain cardboard boxes, arranged neatly, soft window light."),
-    "pw-09": (P, "studio", SUNBURST, "A usability test in the studio's lounge corner: a white woman in her 60s in a cream cardigan holds a phone while a young East Asian researcher in navy takes notes on a clipboard beside her."),
-    # Hybrid moments: where work and life meet
-    "ph-01": (L, "home", FLARE, "A young Black person with locs in a white oversized shirt and green socks, working on a laptop cross-legged on the linen sofa, a mug on a side table."),
-    "ph-02": (L, "home", FLARE, "A man in his 40s with a receding hairline, in a grey t-shirt, working on a laptop at the round oak dining table with a simple breakfast, his partner in a pink sweater refilling a coffee mug in the background."),
-    "ph-03": (L, "out", SUNBURST, "An older Japanese man with white hair in a beige jacket sketching in a small notebook on a quiet commuter train by the window."),
-    "ph-04": (L, "home", SUNBURST, "A curvy Latina woman in her 30s in a white linen shirt, headphones around her neck, turning a small 3D-printed prototype in her hands at a desk by the tall windows, laptop open."),
+    "pw-01": (P, "An open sketchbook with pencil product sketches on a sunlit oak desk, a mechanical pencil resting across the page, a crisp window shadow falling over it, a plaster wall behind."),
+    "pw-02": (L, "A young South Asian woman in a cream linen shirt pinning a single print to a sunlit white plaster wall in a design studio, mid-motion, seen from the side, sharp window light across the wall."),
+    "pw-03": (L, "Close-up of hands holding a paper phone prototype above a green cutting mat on a wooden table in bright sun, crisp shadows of the hands on the mat."),
+    "pw-04": (L, "Overhead view of three markers and a steel ruler lying on a pale green tiled table in strong sunlight, long crisp shadows."),
+    "pw-05": (L, "An empty sunlit design studio: a long wooden work table with two simple chairs, tall steel-framed windows, sun patterns on a concrete floor, a few plants."),
+    "pw-06": (L, "A small white 3D-printed prototype part standing on a sunlit concrete windowsill, a sharp shadow beside it, soft city view beyond."),
+    "pw-07": (P, "A desk lamp casting a crisp shadow on a warm plaster wall beside the corner of a monitor, afternoon sun streaming across a wooden desk."),
+    "pw-08": (P, "A pale wooden shelf holding a few white foam models, stripes of sunlight and shadow across them, a terracotta wall behind."),
+    "pw-09": (P, "An older Black man in a linen shirt testing a phone prototype on a sunny terrace bench, looking down at the screen, relaxed, tiled floor and plants around."),
     # Life moments: everyday life, big and small
-    "pl-01": (L, "out", SUNBURST, "A heavyset man in his 50s in a navy rain jacket and an orange beanie crouching on a mossy Pacific Northwest trail, photographing a small flower with a film camera, soft overcast light."),
-    "pl-02": (L, "out", FLARE, "A Vietnamese family of three generations sharing bowls of pho at a small street-side table on low stools, the grandmother laughing, steam rising, a calm street behind in soft daylight."),
-    "pl-03": (L, "home", SUNBURST, "Tight close-up, framed on the hands only with no face in frame: hands in a white linen sleeve whisking matcha with a bamboo whisk in a speckled ceramic bowl on the pale oak dining table, a linen towel beside it. Do not include the person from the reference photo."),
-    "pl-04": (L, "out", FLARE, "A carry-on suitcase with a green luggage tag by a big airport window, a plane taking off outside, a paper coffee cup on the sill, soft morning light."),
-    "pl-05": (L, "out", SUNBURST, "A Vietnamese iced coffee with a metal phin filter on a pale wooden cafe table by the window, a softly blurred rainy street with scooters outside."),
+    "pl-01": (L, "A bicycle leaning against a sun-washed teal wall on a quiet street in Hoi An, crisp shadow of the bike on the wall, bougainvillea at the edge of the frame."),
+    "pl-02": (L, "A single bowl of pho with chopsticks resting on top on a small blue plastic street-side table in bright sun, steam rising, a blurred tiled shopfront behind."),
+    "pl-03": (L, "A ceramic matcha bowl with a bamboo whisk on a pale stone counter in hard morning sun, a sharp curved shadow, a tiled backsplash behind."),
+    "pl-04": (L, "A carry-on suitcase standing alone on a sunlit airport floor, long window shadows stretching across it, a plane visible through tall glass."),
+    "pl-05": (L, "A Vietnamese iced coffee with a metal phin filter on a mosaic-tiled cafe table in sun, condensation on the glass, a crisp shadow."),
+    # Hybrid moments: where work and life meet
+    "ph-01": (L, "An open laptop on a sunlit wooden balcony table beside a glass of iced coffee, a terracotta pot with a plant, rooftops softly behind."),
+    "ph-02": (L, "An East Asian woman in her 60s with silver hair reading printed notes on a linen sofa in a sunbeam, glasses pushed up, a plaster wall behind."),
+    "ph-03": (L, "A sketchbook and pen resting on a train window ledge in bright sun, green countryside softly blurred outside."),
+    "ph-04": (L, "A pair of headphones and a small white 3D-printed prototype on a sunlit tiled windowsill, crisp shadows, plants outside."),
 }
-HEROES = {"studio": "pw-02", "home": "ph-01"}
-
-
-def prompt_for(key, with_ref):
-    size, setting, model, shot = PHOTOS[key]
-    ref = ("Use the reference photo only for its location, light and color: the same real place on the same "
-           "day, a different moment and different people unless named. Keep it as raw and candid as a real "
-           "snapshot. " if with_ref else "")
-    return f"{ref}{shot} {SETS[setting]} {LOOK}"
 
 
 def call(key):
-    size, setting, model, shot = PHOTOS[key]
-    hero = HEROES.get(setting)
-    ref_path = os.path.join(OUT, f"{hero}.png") if hero and hero != key else None
-    if ref_path and not os.path.exists(ref_path):
-        raise RuntimeError(f"hero {hero} missing; generate it first")
+    size, shot = PHOTOS[key]
+    prompt = f"{REF_NOTE}Shot: {shot}\n\n{STYLE}"
     t = time.time()
-    if ref_path:
-        with open(ref_path, "rb") as fh:
-            r = requests.post(HOST.format(model, "edits"), headers=HEADERS, timeout=300,
-                              files={"image": (os.path.basename(ref_path), fh, "image/png")},
-                              data={"prompt": prompt_for(key, True), "size": size, "n": "1", "quality": "high"})
+    if REFS and not os.environ.get("NO_REFS"):
+        files = [("image[]", (os.path.basename(p), open(p, "rb"), "image/webp")) for p in REFS]
+        r = requests.post(HOST.format(MODEL, "edits"), headers=HEADERS, timeout=300, files=files,
+                          data={"prompt": prompt, "size": size, "n": "1", "quality": "high"})
     else:
-        r = requests.post(HOST.format(model, "generations"), headers=HEADERS, timeout=300,
-                          json={"prompt": prompt_for(key, False), "size": size, "n": 1, "quality": "high"})
+        r = requests.post(HOST.format(MODEL, "generations"), headers=HEADERS, timeout=300,
+                          json={"prompt": prompt.replace(REF_NOTE, ""), "size": size, "n": 1, "quality": "high"})
     if r.status_code == 429:
         return "429"
     if r.status_code != 200:
@@ -112,7 +86,7 @@ def call(key):
     item = r.json()["data"][0]
     data = base64.b64decode(item["b64_json"]) if "b64_json" in item else requests.get(item["url"], timeout=120).content
     open(os.path.join(OUT, f"{key}.png"), "wb").write(data)
-    print(key, model, "ref:" + (hero if ref_path else "none"), "ok", round(time.time() - t), "s", flush=True)
+    print(key, MODEL, "refs:" + str(0 if os.environ.get("NO_REFS") else len(REFS)), "ok", round(time.time() - t), "s", flush=True)
     return "ok"
 
 
@@ -134,7 +108,4 @@ def run(keys):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if args == ["all"]:
-        heroes = list(HEROES.values())
-        args = heroes + [k for k in PHOTOS if k not in heroes]
-    run(args)
+    run(list(PHOTOS) if args == ["all"] else args)

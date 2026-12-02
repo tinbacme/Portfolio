@@ -23,96 +23,81 @@ Art direction for photography and illustration in the Tin Le slide template, wit
 
 ### Overall direction
 
-Candid and real, but art-directed like one professional shoot: the same few places, the same light and the same styling across every photo, so the set looks good together rather than just messy.
+Sun-washed, film-like snapshots: one subject, warm directional summer sunlight, matte natural color, in design-forward real places. Capture a moment, not a story.
 
-- **Light:** soft late-morning daylight from large windows on one side (camera-left), gentle side light and soft shadows. The same light in every shot.
-- **Places:** three recurring sets: a bright design studio (white brick, black steel-framed windows, pale oak tables, concrete floor), a light-filled apartment (white walls, oak floors, oatmeal linen sofa, round oak table) and the outdoors in the same light.
-- **Color:** bright, airy and high-key, with clean neutral daylight white balance and crisp true whites. Vivid but natural color, realistic skin, open shadows. No golden or amber cast, no haze. Measured target (CIELAB): midtone L\* around 64, mean L\* around 59, mean chroma around 18, highlights close to neutral (b\* around 5).
-- **Finish:** clean. Not heavy grain, not hyper-glossy.
-- **Framing:** 35mm at eye level, calm compositions with breathing room and one clear subject. Mix wide, people-focused scenes with close-ups of hands, tools and objects.
-- **Props and surroundings:** lived-in but tidy: a few purposeful objects (a mug, a sketchbook, a laptop), never piles of clutter.
-- **Wardrobe:** a neutral base of white, oatmeal, cream, denim, navy and grey, with at most one accent piece per shot in orange, pink or green. Rotate the accent color across a set.
-- **People:** ordinary people of every age, ethnicity, gender, body type and ability, not models. Vary wardrobe from shot to shot.
-- **Keep:** small imperfections such as a messy desk, a half-finished sketch or a coffee ring.
+- **Subject:** one subject per photo. Objects, tools, architecture and animals first; people only when the shot needs them, and then a diverse cast.
+- **Light (most important):** natural sunlight, bright and warm, directional like a summer day. Few shadows, but sharp and intentional, giving shape and depth. No studio light.
+- **Color:** sun-washed and slightly faded, matte like film, gently desaturated but still warm. Whites lean warm, never blue. Colors from nature: charcoal instead of black, greens, browns, yellows, oranges, teals, blues.
+- **Contrast:** low to moderate with a soft rolloff, but with depth: rich charcoal blacks, soft glowing highlights that never blow out.
+- **Composition:** minimal and uncluttered, off-center and mid-moment, strong negative space inside a rich environment.
+- **Environment:** real, tactile, design-forward places with regional character: tile, wood, concrete, plaster, linen, terracotta. Never plain or generic.
+- **Texture and mood:** subtle film softness and a gentle highlight glow; warm, relaxed, effortless, modern and editorial.
+
+Measured from the references (CIELAB): L\* percentiles 5/50/95 about 19 / 71 / 88 (lifted blacks, soft highlights), mean chroma about 17, warm whites (b\* about +8). `grade_photos.py --profile film` grades toward these numbers.
+
+### References
+
+The reference photos live in `prompts/refs/sunwashed/` (`ref-01` to `ref-05`: an aperitivo table, two friends at a street café, a skier, a dog catching a ball on a terracotta patio, poppies in a glass on green tile). Another example, not saved as a file: a ginger-and-white cat asleep in a sunlit planter of daisies. `gen_photos.py` sends every reference with every request through the image-edit endpoint, and the prompt says to use them only for light, color, film texture and mood, never their subjects. To change the look, add or swap files in that folder.
 
 ### Things to avoid
 
-- Glossy corporate set-ups: glass meeting rooms, suits, handshakes.
-- Staged excitement: people cheering at laptops, exaggerated emotion.
-- Stock clichés: lightbulb props, pointing at screens, holograms, "futuristic tech" blue.
-- Heavy filters, vignettes, HDR, fake film grain.
-- Visible AI tells: warped hands, garbled text on screens and signs, plastic skin, too-perfect symmetry. Generated people shots should only stand in until you have real photos; generated objects, still lifes and textures are safer to use as final art.
+- Cluttered or busy scenes, several competing subjects, literal storytelling.
+- Stock-photo compositions, posed or artificial set-ups, studio lighting.
+- Plain or generic backgrounds.
+- Oversaturated or artificial color, blown-out highlights, flat gray blacks.
+- Visible AI tells: warped hands, garbled text, plastic skin. Check every shot at 100%. Generated people stay placeholders until you have real photos.
 
-### Shared look and sets
+### The prompt
 
-Every prompt is **shot + set + look**. The look keeps the shoot consistent:
+Every request is the shot plus this style brief (the `STYLE` block in `gen_photos.py`):
 
 ```
-Documentary-style lifestyle photograph from a single professional photo shoot for a design studio's brand, candid and unposed. Soft late-morning daylight from large windows on the left, gentle side light with soft shadows, bright and airy, neutral white balance, clean whites, natural true-to-life color. 35mm lens at f/2.8, eye level, calm considered composition with breathing room and a clear subject. Lived-in but tidy: only a few purposeful objects, no piles of clutter. Wardrobe in a neutral base of white, oatmeal, cream, denim, navy and grey, with at most one accent piece. Real people, not models: natural skin texture, pores and wrinkles, relaxed expressions, caught mid-moment, not looking at the camera. Screens show softly blurred ordinary software. Posters, mugs, packaging and signs are blank or unreadable. No text, no slogans, no logos, no watermarks. No glossy stock look, no cinematic grading, no heavy bokeh, no film grain.
+Visual construction: a minimal, candid moment with 1 subject maximum. The scene feels unforced and related to the subject, not overly constructed. No extra objects that compete with the subject, but the environment itself feels rich, intentional and designed.
+Core principle: capture a moment, not a story. A real-life snapshot: immediate, effortless and observed rather than explained. Simplify to a single, simple, tasteful visual moment.
+Lighting (most important): natural sunlight. Bright, warm, clean highlights with natural color warmth. Directional, realistic light like a bright summer day. Few shadows, sharp, crisp and intentional, creating depth and contrast. Light creates shape and dimension, never flat.
+Color: sun-washed tones without a harsh warm tint. Slightly faded, matte, film-like color. Gentle desaturation that keeps warmth and life. Whites lean warm, not blue. Colors found in nature: charcoal instead of pure black, greens, browns, yellows, oranges, teals, blues. Layered, environmental color; never oversaturated or artificial.
+Contrast and tone: low to moderate contrast with a soft tonal rolloff but real depth. Blacks are rich charcoal, not flat gray; shadows give structure. Highlights soft and slightly glowing, never blown out. Sun-faded but dimensional, never dull or flat.
+Composition: minimal and uncluttered, 1 subject, no unnecessary props. Slightly imperfect, candid framing, off-center and mid-moment. Strong negative space balanced with environmental presence, inside a thoughtfully designed space.
+Environment: a real-world place that feels lived-in, tactile and visually interesting: textured materials (tile, wood, concrete, plaster, fabric), regional character, design-forward spaces. The background supports the subject and feels alive, never plain or generic.
+Texture: subtle film softness with a gentle glow, slight haze or bloom in highlights, clarity kept, a soft tactile finish. No artificial effects.
+Mood: warm, relaxed and effortless; modern, youthful and editorial. Light and airy with depth.
+Never: cluttered or busy scenes, multiple competing subjects, literal storytelling, stock-photo compositions, plain or generic environments, studio lighting, posed or artificial compositions, text, logos or watermarks.
 ```
 
-Sets:
-
-- **studio:** the same bright Portland design studio in a converted warehouse: white-painted brick walls, tall black steel-framed windows, pale oak work tables, a polished concrete floor, a few large green plants, neat rows of printouts and sketches pinned to a wall.
-- **home:** the same light-filled Portland apartment: white walls, pale oak floors, an oatmeal linen sofa, a round oak dining table, a few plants and framed prints, tall windows.
-- **out:** outdoors or on the move, in the same soft natural daylight and calm, uncluttered framing.
-
-Use 3:2 landscape (1536x1024) unless the placeholder is portrait; then use 2:3 (1024x1536).
-
-**Hero references:** generate each set's hero first (studio `PW-02`, home `PH-01`). Every other shot in that set is generated through the image-edit endpoint with the hero as a reference image ("same place and shoot, different moment"), which keeps the room, windows and light the same. People from the hero can reappear, like a recurring cast; if a shot needs no people, say so explicitly (see PL-03).
-
-**Model per shot:** `gpt-image-2.5-sunburst` for close-ups of people, hands and objects (best skin and detail); `gpt-image-2.5-flare` for wide room and street scenes, because sunburst invents slogans on walls, mugs and signs.
-
-### Making it look real, not AI
-
-What tends to give generated photos away, and what to do instead:
-
-- **Describe the texture you want:** pores, blemishes, wrinkles, flyaway hair, creased clothes. Don't ask for "perfect", "flawless" or "editorial", and don't mix "candid" with polished retouching.
-- **Make people specific and ordinary:** age, build, hair, clothes and what they're doing, not "a designer". Vary them across a set.
-- **Keep it lived-in, not messy:** a few real, purposeful objects (a mug, a sketchbook, a charger) read as real; piles of clutter read as random. Put ordinary software on screens, not decorative art.
-- **Frame it like one real shoot:** the same camera setup (35mm, eye level, window light) in every shot, with people caught mid-moment and not looking at the lens.
-- **Watch for tells:** hands holding objects, readable or garbled text, waxy skin, perfect symmetry, glowing bokeh. Check every shot at 100% and regenerate the ones that fail.
-- **Post-process:** run `grade_photos.py --camera` to add fine grain, a light vignette and slight lens fringing, which generated images lack. Grading can't fix plastic skin or bad anatomy, so regenerate those instead.
-- **Real people for final work:** generated people still risk looking AI on close inspection, and the brandbook asks for no AI imagery. Use these as placeholders until you have real photos; generated objects and scenes without people hold up better.
+Use 3:2 landscape (1536x1024) unless the placeholder is portrait; then 2:3 (1024x1536). Model: `gpt-image-2.5-sunburst` through the edit endpoint with the references attached.
 
 ### Work moments (`PW`): making, thinking and collaborating
 
-Moments of focus, ideas taking shape, people working things out together. Think messy desks, conversations, hands at work, tools, screens, sticky notes, studios and workshops.
-
-| ID | Where it's used | Subject prompt |
+| ID | Where it's used | Shot |
 |---|---|---|
-| PW-01 | Art direction overview, Article (portrait) | Over the shoulder of a South Asian man in his 50s with greying stubble and reading glasses, in a navy sweater, sketching interface ideas in a notebook at an oak table, a laptop and a ceramic mug beside him. *studio, sunburst* |
-| PW-02 | Art direction detail (hero) | Wide shot: a tall Black woman in her 40s with short natural hair, in a denim shirt and a burnt-orange scarf, points at a sketch pinned to the wall while a stocky white man in his 30s with a beard and a grey sweater laughs. *studio, hero, flare* |
-| PW-03 | Moodboard | Close-up of an older person's hands with a wedding ring holding a paper phone prototype over a green cutting mat with a steel ruler and a few neat paper scraps. *studio, sunburst* |
-| PW-04 | Moodboard | Overhead shot of an oak table: an open sketchbook with pencil product sketches, three markers, a phone and a glass of water, a tattooed forearm in a white t-shirt resting on the page. *studio, sunburst* |
-| PW-05 | Moodboard (wide) | Wide shot of a small team meeting at a long oak table: an East Asian woman in her 50s with a grey bob, a young Latino man in an oatmeal knit, and a white woman in a wheelchair wearing a soft pink cardigan, laptops and a few printouts, one person writing on a whiteboard behind them. *studio, flare* |
-| PW-06 | Moodboard | A young Black man in a chambray work shirt pinning a small 3D-printed part to the corkboard wall among neat printouts and reference photos. *studio, sunburst* |
-| PW-07 | Moodboard (portrait) | Side profile of a woman in her 30s in a sage-green headscarf and a cream sweater, focused on a large monitor showing a design tool, by the tall windows. *studio, sunburst* |
-| PW-08 | Moodboard (portrait) | Detail of a pale oak shelf in the studio: white foam models, rolls of paper, a few plain cardboard boxes, arranged neatly, soft window light. *studio, sunburst* |
-| PW-09 | Moodboard | A usability test in the studio's lounge corner: a white woman in her 60s in a cream cardigan holds a phone while a young East Asian researcher in navy takes notes on a clipboard beside her. *studio, sunburst* |
+| PW-01 | Art direction overview, Article (portrait) | An open sketchbook with pencil product sketches on a sunlit oak desk, a mechanical pencil resting across the page, a crisp window shadow falling over it, a plaster wall behind. |
+| PW-02 | Work moments detail | A young South Asian woman in a cream linen shirt pinning a single print to a sunlit white plaster wall in a design studio, mid-motion, seen from the side, sharp window light across the wall. |
+| PW-03 | Work moodboard | Close-up of hands holding a paper phone prototype above a green cutting mat on a wooden table in bright sun, crisp shadows of the hands on the mat. |
+| PW-04 | Work moodboard | Overhead view of three markers and a steel ruler lying on a pale green tiled table in strong sunlight, long crisp shadows. |
+| PW-05 | Work moodboard | An empty sunlit design studio: a long wooden work table with two simple chairs, tall steel-framed windows, sun patterns on a concrete floor, a few plants. |
+| PW-06 | Work moodboard | A small white 3D-printed prototype part standing on a sunlit concrete windowsill, a sharp shadow beside it, soft city view beyond. |
+| PW-07 | Work moodboard (portrait) | A desk lamp casting a crisp shadow on a warm plaster wall beside the corner of a monitor, afternoon sun streaming across a wooden desk. |
+| PW-08 | Work moodboard (portrait) | A pale wooden shelf holding a few white foam models, stripes of sunlight and shadow across them, a terracotta wall behind. |
+| PW-09 | Work moodboard (portrait) | An older Black man in a linen shirt testing a phone prototype on a sunny terrace bench, looking down at the screen, relaxed, tiled floor and plants around. |
 
 ### Life moments (`PL`): everyday life, big and small
 
-Shared meals, familiar routines, new places, an ordinary Monday. Think friends, family, culture, the outdoors, travel, hobbies and small discoveries.
-
-| ID | Where it's used | Subject prompt |
+| ID | Where it's used | Shot |
 |---|---|---|
-| PL-01 | Art direction overview | A heavyset man in his 50s in a navy rain jacket and an orange beanie crouching on a mossy Pacific Northwest trail, photographing a small flower with a film camera, soft overcast light. *out, sunburst* |
-| PL-02 | Spare | A Vietnamese family of three generations sharing bowls of pho at a small street-side table on low stools, the grandmother laughing, steam rising, a calm street behind in soft daylight. *out, flare* |
-| PL-03 | Spare | Tight close-up, framed on the hands only with no face in frame: hands in a white linen sleeve whisking matcha with a bamboo whisk in a speckled ceramic bowl on the pale oak dining table, a linen towel beside it. Do not include the person from the reference photo. *home, sunburst* |
-| PL-04 | Spare | A carry-on suitcase with a green luggage tag by a big airport window, a plane taking off outside, a paper coffee cup on the sill, soft morning light. *out, flare* |
-| PL-05 | Spare | A Vietnamese iced coffee with a metal phin filter on a pale wooden cafe table by the window, a softly blurred rainy street with scooters outside. *out, sunburst* |
+| PL-01 | Art direction overview, Life moodboard | A bicycle leaning against a sun-washed teal wall on a quiet street in Hoi An, crisp shadow of the bike on the wall, bougainvillea at the edge of the frame. |
+| PL-02 | Life moments detail | A single bowl of pho with chopsticks resting on top on a small blue plastic street-side table in bright sun, steam rising, a blurred tiled shopfront behind. |
+| PL-03 | Life moodboard | A ceramic matcha bowl with a bamboo whisk on a pale stone counter in hard morning sun, a sharp curved shadow, a tiled backsplash behind. |
+| PL-04 | Life moodboard | A carry-on suitcase standing alone on a sunlit airport floor, long window shadows stretching across it, a plane visible through tall glass. |
+| PL-05 | Life moodboard | A Vietnamese iced coffee with a metal phin filter on a mosaic-tiled cafe table in sun, condensation on the glass, a crisp shadow. |
 
 ### Hybrid moments (`PH`): where work and life meet
 
-A kitchen table becomes a workspace, a side project takes shape, someone finds focus in an unexpected place. Think working from home or on the move, personal projects, creative hobbies, and technology woven into daily routines.
-
-| ID | Where it's used | Subject prompt |
+| ID | Where it's used | Shot |
 |---|---|---|
-| PH-01 | Art direction overview, Image + features | A young Black person with locs in a white oversized shirt and green socks, working on a laptop cross-legged on the linen sofa, a mug on a side table. *home, hero, flare* |
-| PH-02 | Spare | A man in his 40s with a receding hairline, in a grey t-shirt, working on a laptop at the round oak dining table with a simple breakfast, his partner in a pink sweater refilling a coffee mug in the background. *home, flare* |
-| PH-03 | Spare | An older Japanese man with white hair in a beige jacket sketching in a small notebook on a quiet commuter train by the window. *out, sunburst* |
-| PH-04 | Spare | A curvy Latina woman in her 30s in a white linen shirt, headphones around her neck, turning a small 3D-printed prototype in her hands at a desk by the tall windows, laptop open. *home, sunburst* |
+| PH-01 | Art direction overview, Image + features, Hybrid moodboard | An open laptop on a sunlit wooden balcony table beside a glass of iced coffee, a terracotta pot with a plant, rooftops softly behind. |
+| PH-02 | Hybrid moments detail, Hybrid moodboard | An East Asian woman in her 60s with silver hair reading printed notes on a linen sofa in a sunbeam, glasses pushed up, a plaster wall behind. |
+| PH-03 | Hybrid moodboard | A sketchbook and pen resting on a train window ledge in bright sun, green countryside softly blurred outside. |
+| PH-04 | Hybrid moodboard | A pair of headphones and a small white 3D-printed prototype on a sunlit tiled windowsill, crisp shadows, plants outside. |
 
 ## Illustration
 
@@ -159,12 +144,12 @@ Add the background (`on a solid near-black #1E1B1B background`, `on a solid oran
 
 **Illustrations:** `python3 prompts/gen_illustrations.py il-01 il-02 …` (run from the repo root) generates them with Azure OpenAI `gpt-image-2.5-flare` and writes PNGs to `assets-kit/illustrations/`. Add new IDs to the `P` dictionary in the script. The first set, `il-01` to `il-06`, is in `assets-kit/illustrations/` (WebP) and already fills the placeholders on the Modes and Illustration themes slides. Upload PNG or JPG to Figma Slides: WebP uploads came through blank.
 
-**Photography:** `python3 prompts/gen_photos.py all` generates the heroes first, then every other shot against its set's hero; pass IDs (for example `pw-03 pl-02`) to redo single shots. Set `OUT_DIR` for the output folder and `SKIP_EXISTING=1` to resume a run. The current set (`pw-01` to `pw-09`, `pl-01` to `pl-05`, `ph-01` to `ph-04`) is in `assets-kit/photos/` (WebP), graded with `grade_photos.py --camera --strength 0.55`. PW-01 to 09, PL-01 and PH-01 fill the deck's placeholders; PL-02 to 05 and PH-02 to 04 are spares.
+**Photography:** `python3 prompts/gen_photos.py all` generates every shot with the reference photos attached; pass IDs (for example `pw-03 pl-02`) to redo single shots. Set `OUT_DIR` for the output folder, `SKIP_EXISTING=1` to resume, and `NO_REFS=1` to try text-only. The current set is in `assets-kit/photos/` (WebP), graded with `grade_photos.py --profile film --strength 0.75 --camera`.
 
 The older scripts in this folder (`objects_3d_prompts.sh`, `style10.sh` and others) call `tools/gen_new.py` (text to image) and `tools/gen_edit.py` (image plus reference). Those helpers lived in an earlier session's scratchpad and aren't in this repo. To use the prompts above:
 
 1. Build the full prompt: subject prompt + shared block (+ background and mode for illustrations).
 2. Generate at the placeholder's aspect ratio. Name the file after the ID, e.g. `assets-kit/pw-02.webp`.
-3. Grade every photo with `python3 prompts/grade_photos.py <files> --out <folder> --camera --strength 0.55`. It maps tones and color toward the measured reference look: brighter midtones, more vivid color, neutral highlights. Shoot-brief generations already come out bright, so 0.55 is enough; the default 0.8 is for darker sources and oversaturates these.
+3. Grade every photo with `python3 prompts/grade_photos.py <files> --out <folder> --profile film --strength 0.75 --camera`. It maps tone and color toward the measured references: lifted charcoal blacks, soft glowing highlights, warm whites, natural chroma.
 4. In the deck, select the placeholder frame named `Image placeholder · … PW-02`, set the image as its fill, and delete the label text inside it.
 5. Once a generated image is approved, keep it as the reference for later image-to-image prompts in the same series, so the series stays consistent.
