@@ -10,6 +10,10 @@ its white balance is moved toward the profile, chroma is scaled toward the targe
 near-white highlights are pulled to the profile's white tint; coloured areas keep their colour.
 
     python3 prompts/grade_photos.py in.png [more.png ...] --out folder --profile film --camera
+
+Recommended: grade a whole set together toward reference photos, so the set matches them
+while each photo keeps its own character:
+    python3 prompts/grade_photos.py pw-*.png pl-*.png ph-*.png --out folder --match-set prompts/refs/sunwashed --camera
 """
 import argparse, os
 import numpy as np
@@ -76,10 +80,10 @@ def grade(img, strength=0.8, profile="brandbook"):
     return glow(out, P["glow"] * strength / 0.8) if P["glow"] else out
 
 
-def camera_pass(img, grain=3.0, vignette=0.12, fringe=1.0, seed=0):
+def camera_pass(img, grain=3.0, vignette=0.05, fringe=0.0, seed=0):
     """Add the sensor and lens character generated images lack: fine luminance grain,
-    a light vignette, slight lateral colour fringing toward the edges and a soft
-    optical blur under it. Kept subtle so it reads as a camera, not a filter."""
+    a light vignette and a soft optical blur under it. Lateral colour fringing is off
+    by default (it showed as rainbow edges in review); pass fringe=1.0 to enable it."""
     from PIL import ImageFilter
     rng = np.random.default_rng(seed)
     im = img.convert("RGB").filter(ImageFilter.GaussianBlur(0.45))
@@ -106,18 +110,71 @@ def camera_pass(img, grain=3.0, vignette=0.12, fringe=1.0, seed=0):
     return out.filter(ImageFilter.UnsharpMask(radius=1.2, percent=35, threshold=2))
 
 
+def _lab_small(path, size=400):
+    im = Image.open(path).convert("RGB"); im.thumbnail((size, size))
+    return srgb_to_lab(np.asarray(im).astype(float).reshape(-1, 3))
+
+
+BANDS = np.array([8, 22, 38, 55, 70, 85, 95])  # L* band centres for tint matching
+DPCT = [0, 1, 5, 10, 25, 50, 75, 90, 95, 99, 100]
+
+
+def _band_means(lab):
+    L = lab[:, 0]; out = []
+    for c in BANDS:
+        m = np.abs(L - c) < 9
+        out.append((lab[m, 1].mean(), lab[m, 2].mean()) if m.sum() > 50 else (np.nan, np.nan))
+    return np.array(out)
+
+
+def set_match_plan(files, ref_dir, strength=0.85):
+    """One correction for the whole set: a single tone curve, tint per brightness band and a
+    chroma curve, all fitted from the pooled photos to the pooled reference photos. Every image
+    gets the same correction, so images keep their own differences instead of being flattened."""
+    import glob as _g
+    refs = sorted(_g.glob(os.path.join(ref_dir, "*")))
+    R = np.concatenate([_lab_small(f) for f in refs]); S = np.concatenate([_lab_small(f) for f in files])
+    plan = {"strength": strength}
+    srcL, dstL = np.percentile(S[:, 0], DPCT), np.percentile(R[:, 0], DPCT)
+    plan["L"] = (srcL, np.maximum.accumulate(srcL + strength * (dstL - srcL)))
+    rb, sb = _band_means(R), _band_means(S)
+    off = np.nan_to_num(rb - sb)
+    plan["tint"] = strength * off
+    srcC = np.percentile(np.hypot(S[:, 1], S[:, 2]), DPCT); dstC = np.percentile(np.hypot(R[:, 1], R[:, 2]), DPCT)
+    plan["C"] = (srcC, np.maximum.accumulate(srcC + strength * (dstC - srcC)))
+    return plan
+
+
+def apply_plan(img, plan, glow_amount=0.12):
+    rgb = np.asarray(img.convert("RGB")).astype(float)
+    lab = srgb_to_lab(rgb.reshape(-1, 3))
+    L, a, b = lab[:, 0], lab[:, 1], lab[:, 2]
+    C = np.hypot(a, b)
+    srcC, dstC = plan["C"]
+    k = np.interp(C, srcC, dstC) / np.maximum(C, 1e-3)
+    a, b = a * k, b * k
+    L2 = np.interp(L, *plan["L"])
+    a = a + np.interp(L2, BANDS, plan["tint"][:, 0])
+    b = b + np.interp(L2, BANDS, plan["tint"][:, 1])
+    out = Image.fromarray(lab_to_srgb(np.stack([L2, a, b], -1)).reshape(rgb.shape).astype(np.uint8))
+    return glow(out, glow_amount) if glow_amount else out
+
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+")
     ap.add_argument("--out", default="assets-kit/photos/graded")
     ap.add_argument("--strength", type=float, default=0.8)
     ap.add_argument("--profile", choices=sorted(PROFILES), default="brandbook")
+    ap.add_argument("--match-set", metavar="REF_DIR", help="grade the whole set together toward these reference photos (recommended)")
     ap.add_argument("--camera", action="store_true", help="add subtle grain, vignette and lens fringing")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
+    plan = set_match_plan(args.files, args.match_set, args.strength) if args.match_set else None
     for f in args.files:
         name = os.path.splitext(os.path.basename(f))[0]
-        out = grade(Image.open(f), strength=args.strength, profile=args.profile)
+        out = apply_plan(Image.open(f), plan) if plan else grade(Image.open(f), strength=args.strength, profile=args.profile)
         if args.camera:
             out = camera_pass(out)
         out.save(os.path.join(args.out, name + ".png"))
