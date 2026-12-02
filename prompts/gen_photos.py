@@ -74,7 +74,7 @@ PHOTOS = {
     # Life moments: everyday life, big and small
     "pl-01": (L, "out", SUNBURST, "A heavyset man in his 50s in a navy rain jacket and an orange beanie crouching on a mossy Pacific Northwest trail, photographing a small flower with a film camera, soft overcast light."),
     "pl-02": (L, "out", FLARE, "A Vietnamese family of three generations sharing bowls of pho at a small street-side table on low stools, the grandmother laughing, steam rising, a calm street behind in soft daylight."),
-    "pl-03": (L, "home", SUNBURST, "Close-up of hands whisking matcha in a speckled ceramic bowl on a pale oak kitchen counter, a linen towel nearby."),
+    "pl-03": (L, "home", SUNBURST, "Tight close-up, framed on the hands only with no face in frame: hands in a white linen sleeve whisking matcha with a bamboo whisk in a speckled ceramic bowl on the pale oak dining table, a linen towel beside it. Do not include the person from the reference photo."),
     "pl-04": (L, "out", FLARE, "A carry-on suitcase with a green luggage tag by a big airport window, a plane taking off outside, a paper coffee cup on the sill, soft morning light."),
     "pl-05": (L, "out", SUNBURST, "A Vietnamese iced coffee with a metal phin filter on a pale wooden cafe table by the window, a softly blurred rainy street with scooters outside."),
 }
