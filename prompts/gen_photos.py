@@ -27,16 +27,17 @@ HEADERS = {"api-key": "dummy"}
 
 # Shared camera, light and styling: what makes the set look like one shoot.
 LOOK = (
-    "Documentary-style lifestyle photograph from a single professional photo shoot for a design studio's "
-    "brand, candid and unposed. Soft late-morning daylight from large windows on the left, gentle side "
-    "light with soft shadows, bright and airy, neutral white balance, clean whites, natural true-to-life "
-    "color. 35mm lens at f/2.8, eye level, calm considered composition with breathing room and a clear "
-    "subject. Lived-in but tidy: only a few purposeful objects, no piles of clutter. Wardrobe in a neutral "
-    "base of white, oatmeal, cream, denim, navy and grey, with at most one accent piece. Real people, not "
-    "models: natural skin texture, pores and wrinkles, relaxed expressions, caught mid-moment, not looking "
-    "at the camera. Screens show softly blurred ordinary software. Posters, mugs, packaging and signs are "
-    "blank or unreadable. No text, no slogans, no logos, no watermarks. No glossy stock look, no cinematic "
-    "grading, no heavy bokeh, no film grain."
+    "Unretouched candid snapshot taken by a friend on a Fujifilm X100V, not a stock photo, not an ad, "
+    "not a staged shoot. Available daylight from big windows on one side, soft shadows, neutral white "
+    "balance, natural everyday color. Ordinary-looking real people, not models: natural skin texture "
+    "with pores, blemishes and wrinkles, flyaway hair, creased clothes, relaxed unposed expressions, "
+    "caught mid-moment and not looking at the camera. Slightly off-center, imperfect framing; a little "
+    "motion blur on moving hands is fine. Lived-in, not messy: a few real everyday things in view, like "
+    "a charger cable, a used mug or a folded receipt, but no piles of clutter. Clothes in a neutral base "
+    "of white, oatmeal, cream, denim, navy and grey, with at most one accent piece. Screens show softly "
+    "blurred ordinary software. Posters, mugs, packaging and signs are blank or unreadable. No text, no "
+    "slogans, no logos, no watermarks. No glossy or polished look, no perfect skin, no cinematic grading, "
+    "no heavy bokeh, no HDR, no film grain."
 )
 
 SETS = {
@@ -83,8 +84,9 @@ HEROES = {"studio": "pw-02", "home": "ph-01"}
 
 def prompt_for(key, with_ref):
     size, setting, model, shot = PHOTOS[key]
-    ref = ("Use the reference photo only for its location, light, color and photographic style: the same "
-           "place and the same shoot, a different moment. " if with_ref else "")
+    ref = ("Use the reference photo only for its location, light and color: the same real place on the same "
+           "day, a different moment and different people unless named. Keep it as raw and candid as a real "
+           "snapshot. " if with_ref else "")
     return f"{ref}{shot} {SETS[setting]} {LOOK}"
 
 
