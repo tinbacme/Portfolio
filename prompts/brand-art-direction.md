@@ -33,7 +33,7 @@ Sun-washed, film-like snapshots: one subject, warm directional summer sunlight, 
 - **Environment:** real, tactile, design-forward places with regional character: tile, wood, concrete, plaster, linen, terracotta. Never plain or generic.
 - **Texture and mood:** subtle film softness and a gentle highlight glow; warm, relaxed, effortless, modern and editorial.
 
-Measured from the references (CIELAB): L\* percentiles 5/50/95 about 19 / 71 / 88 (lifted blacks, soft highlights), mean chroma about 17, warm whites (b\* about +8). `grade_photos.py --profile film` grades toward these numbers.
+Measured from the references (CIELAB): L\* percentiles 5/50/95 about 19 / 71 / 88 (lifted blacks, soft highlights), mean chroma about 17, warm whites (b\* about +8). `grade_photos.py --match-set prompts/refs/sunwashed` grades a whole set toward these numbers.
 
 ### References
 
@@ -49,7 +49,13 @@ The reference photos live in `prompts/refs/sunwashed/` (`ref-01` to `ref-05`: an
 
 ### The prompt
 
-Every request is the shot plus this style brief (the `STYLE` block in `gen_photos.py`):
+Every request is the shot, then these light and variety rules (`SHOT_RULES`), then the style brief (`STYLE`):
+
+```
+Light for this shot: high midday sun, one hard, crisp shadow, clean blue sky wherever sky is visible. No golden hour, no orange or amber cast, no haze. No foreground plants or leaves and no dappled leaf shadows unless the shot names them. Keep one clear saturated color accent from the scene itself. Make the place look like its own region, not a generic Mediterranean or Greek-island set: no whitewashed island walls, blue shutters or sea views unless the shot names them. Indoor shots stay indoors. Render like 35mm film through a 50mm lens: soft, not wide-angle, not digitally crisp.
+```
+
+The style brief:
 
 ```
 Visual construction: a minimal, candid moment with 1 subject maximum. The scene feels unforced and related to the subject, not overly constructed. No extra objects that compete with the subject, but the environment itself feels rich, intentional and designed.
@@ -66,38 +72,40 @@ Never: cluttered or busy scenes, multiple competing subjects, literal storytelli
 
 Use 3:2 landscape (1536x1024) unless the placeholder is portrait; then 2:3 (1024x1536). Model: `gpt-image-2.5-sunburst` through the edit endpoint with the references attached.
 
+**Review loop:** after each run, review the set at full size against the brief and the references, and measure it (`grade_photos.py` targets are below). Check for repeated motifs across the set, such as the same plant, wall colour or view in several frames, as well as for problems in single images.
+
 ### Work moments (`PW`): making, thinking and collaborating
 
 | ID | Where it's used | Shot |
 |---|---|---|
-| PW-01 | Art direction overview, Article (portrait) | An open sketchbook with pencil product sketches on a sunlit oak desk, a mechanical pencil resting across the page, a crisp window shadow falling over it, a plaster wall behind. |
-| PW-02 | Work moments detail | A young South Asian woman in a cream linen shirt pinning a single print to a sunlit white plaster wall in a design studio, mid-motion, seen from the side, sharp window light across the wall. |
-| PW-03 | Work moodboard | Close-up of hands holding a paper phone prototype above a green cutting mat on a wooden table in bright sun, crisp shadows of the hands on the mat. |
-| PW-04 | Work moodboard | Overhead view of three markers and a steel ruler lying on a pale green tiled table in strong sunlight, long crisp shadows. |
-| PW-05 | Work moodboard | An empty sunlit design studio: a long wooden work table with two simple chairs, tall steel-framed windows, sun patterns on a concrete floor, a few plants. |
-| PW-06 | Work moodboard | A small white 3D-printed prototype part standing on a sunlit concrete windowsill, a sharp shadow beside it, soft city view beyond. |
-| PW-07 | Work moodboard (portrait) | A desk lamp casting a crisp shadow on a warm plaster wall beside the corner of a monitor, afternoon sun streaming across a wooden desk. |
-| PW-08 | Work moodboard (portrait) | A pale wooden shelf holding a few white foam models, stripes of sunlight and shadow across them, a terracotta wall behind. |
-| PW-09 | Work moodboard (portrait) | An older Black man in a linen shirt testing a phone prototype on a sunny terrace bench, looking down at the screen, relaxed, tiled floor and plants around. |
+| PW-01 | Art direction overview, Article (portrait) | An open sketchbook with pencil product sketches on a bare oak desk, a mechanical pencil across the page, one hard window shadow cutting diagonally across it, a white-washed brick wall behind. Accent: a cobalt-blue pencil. |
+| PW-02 | Work moments detail | Indoors in a sunlit studio with pale grey concrete walls: a young South Asian woman in a cream linen shirt and a rust-red skirt pinning one single print to the wall, mid-motion, seen from the side, a hard rectangle of window light on the wall around her. Nothing else on the wall. |
+| PW-03 | Work moodboard | Close-up of hands holding a paper phone prototype above a green cutting mat on a plain wooden table in hard midday sun, crisp shadows of the hands on the mat. |
+| PW-04 | Work moodboard | Overhead view of three markers and a plain steel set square with no numbers or markings lying on a pale green tiled table in hard sun, short crisp shadows. Accent: one coral-red marker. |
+| PW-05 | Work moodboard | A single wooden chair pulled out from a long empty oak work table in a bare, white-walled studio, one hard rectangle of window light on the concrete floor. Nothing else in the room. |
+| PW-06 | Work moodboard | A small white 3D-printed prototype part standing on a sunlit concrete windowsill, a sharp shadow beside it, low brick rooftops and a clear blue sky beyond. |
+| PW-07 | Work moodboard (portrait) | An enamel desk lamp in mustard yellow on a plain pale wood desk against a white plaster wall, midday sun casting the lamp's crisp shadow on the wall. No monitor, nothing else on the desk. |
+| PW-08 | Work moodboard (portrait) | Indoors: a pale wooden shelf on a warm grey plaster wall holding a few white foam models, a hard band of window sun across them, the rest of the room in soft shade. |
+| PW-09 | Work moodboard (portrait) | An older Black man in a light blue shirt, seen slightly from behind and off-center, turning a small white 3D-printed phone mockup in his hands on a whitewashed rooftop terrace, mid-moment, not posed, not looking at the camera, no sunglasses. |
 
 ### Life moments (`PL`): everyday life, big and small
 
 | ID | Where it's used | Shot |
 |---|---|---|
-| PL-01 | Art direction overview, Life moodboard | A bicycle leaning against a sun-washed teal wall on a quiet street in Hoi An, crisp shadow of the bike on the wall, bougainvillea at the edge of the frame. |
-| PL-02 | Life moments detail | A single bowl of pho with chopsticks resting on top on a small blue plastic street-side table in bright sun, steam rising, a blurred tiled shopfront behind. |
-| PL-03 | Life moodboard | A ceramic matcha bowl with a bamboo whisk on a pale stone counter in hard morning sun, a sharp curved shadow, a tiled backsplash behind. |
-| PL-04 | Life moodboard | A carry-on suitcase standing alone on a sunlit airport floor, long window shadows stretching across it, a plane visible through tall glass. |
-| PL-05 | Life moodboard | A Vietnamese iced coffee with a metal phin filter on a mosaic-tiled cafe table in sun, condensation on the glass, a crisp shadow. |
+| PL-01 | Art direction overview, Life moodboard | A bicycle leaning against a faded ochre wall with dark wooden shutters on a quiet street in Hoi An, Vietnam, midday sun, the bike at the right edge of the frame with its crisp shadow on the wall, lots of wall to the left. No flowers. |
+| PL-02 | Life moments detail | A single bowl of pho with chopsticks resting on top on a small blue plastic stool-table on a Saigon sidewalk in bright midday sun, steam rising, a soft out-of-focus shopfront with metal shutters behind. Close and simple, shot on a 50mm lens. |
+| PL-03 | Life moodboard | A ceramic matcha bowl with a bamboo whisk on a pale stone counter in hard midday sun, one sharp curved shadow, a plain white tiled wall behind. No plants. |
+| PL-04 | Life moodboard | A carry-on suitcase standing alone on a sun-baked cobbled sidewalk outside a pale blue guesthouse door in Lisbon, midday sun, one crisp shadow. |
+| PL-05 | Life moodboard | A Vietnamese iced coffee with a metal phin filter on a small low red plastic table at a Hanoi sidewalk cafe, hard midday sun, a crisp shadow, an empty street softly out of focus behind with no people or vehicles. |
 
 ### Hybrid moments (`PH`): where work and life meet
 
 | ID | Where it's used | Shot |
 |---|---|---|
-| PH-01 | Art direction overview, Image + features, Hybrid moodboard | An open laptop on a sunlit wooden balcony table beside a glass of iced coffee, a terracotta pot with a plant, rooftops softly behind. |
-| PH-02 | Hybrid moments detail, Hybrid moodboard | An East Asian woman in her 60s with silver hair reading printed notes on a linen sofa in a sunbeam, glasses pushed up, a plaster wall behind. |
-| PH-03 | Hybrid moodboard | A sketchbook and pen resting on a train window ledge in bright sun, green countryside softly blurred outside. |
-| PH-04 | Hybrid moodboard | A pair of headphones and a small white 3D-printed prototype on a sunlit tiled windowsill, crisp shadows, plants outside. |
+| PH-01 | Art direction overview, Image + features, Hybrid moodboard | A closed laptop with a paperback on top, on a pale wooden stool beside a tall sunlit window in a Copenhagen apartment, white walls, light oak floorboards, one hard window shadow across the floor. |
+| PH-02 | Hybrid moments detail, Hybrid moodboard | An East Asian woman in her 60s with silver hair, in a teal cardigan, turning a page of printed notes in an armchair in a Mexico City apartment with a terracotta tile floor and a dusty-pink plaster wall, seen from the side, mid-gesture, a single shaft of midday sun across her lap. Not posed. |
+| PH-03 | Hybrid moodboard | A closed notebook and a pen lying flat on a train's fold-down table by the window, hard sun across the table, green countryside blurring past outside. |
+| PH-04 | Hybrid moodboard | A pair of headphones and a small white 3D-printed prototype on a sunlit windowsill of blue-and-white tiles, crisp shadows, a whitewashed wall outside. |
 
 ## Illustration
 
@@ -144,12 +152,12 @@ Add the background (`on a solid near-black #1E1B1B background`, `on a solid oran
 
 **Illustrations:** `python3 prompts/gen_illustrations.py il-01 il-02 …` (run from the repo root) generates them with Azure OpenAI `gpt-image-2.5-flare` and writes PNGs to `assets-kit/illustrations/`. Add new IDs to the `P` dictionary in the script. The first set, `il-01` to `il-06`, is in `assets-kit/illustrations/` (WebP) and already fills the placeholders on the Modes and Illustration themes slides. Upload PNG or JPG to Figma Slides: WebP uploads came through blank.
 
-**Photography:** `python3 prompts/gen_photos.py all` generates every shot with the reference photos attached; pass IDs (for example `pw-03 pl-02`) to redo single shots. Set `OUT_DIR` for the output folder, `SKIP_EXISTING=1` to resume, and `NO_REFS=1` to try text-only. The current set is in `assets-kit/photos/` (WebP), graded with `grade_photos.py --profile film --strength 0.75 --camera`.
+**Photography:** `python3 prompts/gen_photos.py all` generates every shot with the reference photos attached; pass IDs (for example `pw-03 pl-02`) to redo single shots. Set `OUT_DIR` for the output folder, `SKIP_EXISTING=1` to resume, and `NO_REFS=1` to try text-only. The current set is in `assets-kit/photos/` (WebP), graded together with `grade_photos.py --match-set prompts/refs/sunwashed --camera --strength 1.0`.
 
 The older scripts in this folder (`objects_3d_prompts.sh`, `style10.sh` and others) call `tools/gen_new.py` (text to image) and `tools/gen_edit.py` (image plus reference). Those helpers lived in an earlier session's scratchpad and aren't in this repo. To use the prompts above:
 
 1. Build the full prompt: subject prompt + shared block (+ background and mode for illustrations).
 2. Generate at the placeholder's aspect ratio. Name the file after the ID, e.g. `assets-kit/pw-02.webp`.
-3. Grade every photo with `python3 prompts/grade_photos.py <files> --out <folder> --profile film --strength 0.75 --camera`. It maps tone and color toward the measured references: lifted charcoal blacks, soft glowing highlights, warm whites, natural chroma.
+3. Grade the whole set together with `python3 prompts/grade_photos.py <all files> --out <folder> --match-set prompts/refs/sunwashed --camera --strength 1.0`. It fits one tone, tint and chroma correction from the pooled set to the pooled references and applies it to every photo, so each keeps its own character. Saturation is capped at the most saturated reference.
 4. In the deck, select the placeholder frame named `Image placeholder · … PW-02`, set the image as its fill, and delete the label text inside it.
 5. Once a generated image is approved, keep it as the reference for later image-to-image prompts in the same series, so the series stays consistent.

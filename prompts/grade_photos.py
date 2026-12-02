@@ -145,7 +145,10 @@ def set_match_plan(files, ref_dir, strength=0.85):
     return plan
 
 
-def apply_plan(img, plan, glow_amount=0.12):
+def apply_plan(img, plan, glow_amount=0.12, knee=42.0, knee_slope=0.65, max_mean_chroma=22.5):
+    """Apply a set_match_plan. Saturation is capped two ways so accents survive without
+    overshooting the references: a soft knee compresses chroma above `knee`, and no single
+    image may average more chroma than `max_mean_chroma` (the most saturated reference)."""
     rgb = np.asarray(img.convert("RGB")).astype(float)
     lab = srgb_to_lab(rgb.reshape(-1, 3))
     L, a, b = lab[:, 0], lab[:, 1], lab[:, 2]
@@ -156,6 +159,11 @@ def apply_plan(img, plan, glow_amount=0.12):
     L2 = np.interp(L, *plan["L"])
     a = a + np.interp(L2, BANDS, plan["tint"][:, 0])
     b = b + np.interp(L2, BANDS, plan["tint"][:, 1])
+    C2 = np.hypot(a, b)
+    Ck = np.where(C2 > knee, knee + (C2 - knee) * knee_slope, C2)          # soft knee
+    Ck *= min(1.0, max_mean_chroma / max(Ck.mean(), 1e-3))                 # per-image ceiling
+    r = Ck / np.maximum(C2, 1e-3)
+    a, b = a * r, b * r
     out = Image.fromarray(lab_to_srgb(np.stack([L2, a, b], -1)).reshape(rgb.shape).astype(np.uint8))
     return glow(out, glow_amount) if glow_amount else out
 
