@@ -11,9 +11,9 @@ near-white highlights are pulled to the profile's white tint; coloured areas kee
 
     python3 prompts/grade_photos.py in.png [more.png ...] --out folder --profile film --camera
 
-Recommended: grade a whole set together toward reference photos, so the set matches them
-while each photo keeps its own character:
-    python3 prompts/grade_photos.py pw-*.png pl-*.png ph-*.png --out folder --match-set prompts/refs/sunwashed --camera
+Main style (the default): grade a whole set together toward the sun-washed reference photos,
+so the set matches them while each photo keeps its own character:
+    python3 prompts/grade_photos.py pw-*.png pl-*.png ph-*.png --out folder
 """
 import argparse, os
 import numpy as np
@@ -173,13 +173,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+")
     ap.add_argument("--out", default="assets-kit/photos/graded")
-    ap.add_argument("--strength", type=float, default=0.8)
-    ap.add_argument("--profile", choices=sorted(PROFILES), default="brandbook")
-    ap.add_argument("--match-set", metavar="REF_DIR", help="grade the whole set together toward these reference photos (recommended)")
-    ap.add_argument("--camera", action="store_true", help="add subtle grain, vignette and lens fringing")
+    ap.add_argument("--strength", type=float, default=1.0)
+    ap.add_argument("--match-set", metavar="REF_DIR", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "refs", "sunwashed"),
+                    help="reference photos to grade the whole set toward (default: the main sun-washed style)")
+    ap.add_argument("--profile", choices=sorted(PROFILES), help="legacy: grade each photo to a fixed profile instead of --match-set")
+    ap.add_argument("--no-camera", dest="camera", action="store_false", help="skip the grain and vignette pass")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    plan = set_match_plan(args.files, args.match_set, args.strength) if args.match_set else None
+    plan = None if args.profile else set_match_plan(args.files, args.match_set, args.strength)
     for f in args.files:
         name = os.path.splitext(os.path.basename(f))[0]
         out = apply_plan(Image.open(f), plan) if plan else grade(Image.open(f), strength=args.strength, profile=args.profile)

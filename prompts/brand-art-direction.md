@@ -21,6 +21,8 @@ Art direction for photography and illustration in the Tin Le slide template, wit
 
 ## Photography
 
+> **Main image style (approved Dec 2026):** sun-washed film. This is the brand's image asset style: use it for every new photo or photographic asset. The approved set is `assets-kit/photos/*.webp` (graded) with ungraded sources in `assets-kit/photos/source/`. `gen_photos.py` and `grade_photos.py` produce this style by default.
+
 ### Overall direction
 
 Sun-washed, film-like snapshots: one subject, warm directional summer sunlight, matte natural color, in design-forward real places. Capture a moment, not a story.
@@ -152,12 +154,12 @@ Add the background (`on a solid near-black #1E1B1B background`, `on a solid oran
 
 **Illustrations:** `python3 prompts/gen_illustrations.py il-01 il-02 …` (run from the repo root) generates them with Azure OpenAI `gpt-image-2.5-flare` and writes PNGs to `assets-kit/illustrations/`. Add new IDs to the `P` dictionary in the script. The first set, `il-01` to `il-06`, is in `assets-kit/illustrations/` (WebP) and already fills the placeholders on the Modes and Illustration themes slides. Upload PNG or JPG to Figma Slides: WebP uploads came through blank.
 
-**Photography:** `python3 prompts/gen_photos.py all` generates every shot with the reference photos attached; pass IDs (for example `pw-03 pl-02`) to redo single shots. Set `OUT_DIR` for the output folder, `SKIP_EXISTING=1` to resume, and `NO_REFS=1` to try text-only. The current set is in `assets-kit/photos/` (WebP), graded together with `grade_photos.py --match-set prompts/refs/sunwashed --camera --strength 1.0`.
+**Photography:** `python3 prompts/gen_photos.py all` generates every shot with the reference photos attached; pass IDs (for example `pw-03 pl-02`) to redo single shots. Set `OUT_DIR` for the output folder, `SKIP_EXISTING=1` to resume, and `NO_REFS=1` to try text-only. The current set is in `assets-kit/photos/` (WebP), graded together with `grade_photos.py` (default settings). Ungraded sources are in `assets-kit/photos/source/`; regrade from those, never from the graded files.
 
 The older scripts in this folder (`objects_3d_prompts.sh`, `style10.sh` and others) call `tools/gen_new.py` (text to image) and `tools/gen_edit.py` (image plus reference). Those helpers lived in an earlier session's scratchpad and aren't in this repo. To use the prompts above:
 
 1. Build the full prompt: subject prompt + shared block (+ background and mode for illustrations).
 2. Generate at the placeholder's aspect ratio. Name the file after the ID, e.g. `assets-kit/pw-02.webp`.
-3. Grade the whole set together with `python3 prompts/grade_photos.py <all files> --out <folder> --match-set prompts/refs/sunwashed --camera --strength 1.0`. It fits one tone, tint and chroma correction from the pooled set to the pooled references and applies it to every photo, so each keeps its own character. Saturation is capped at the most saturated reference.
+3. Grade the whole set together with `python3 prompts/grade_photos.py <all files> --out <folder>` (the main style is the default). It fits one tone, tint and chroma correction from the pooled set to the pooled references and applies it to every photo, so each keeps its own character. Saturation is capped at the most saturated reference.
 4. In the deck, select the placeholder frame named `Image placeholder · … PW-02`, set the image as its fill, and delete the label text inside it.
 5. Once a generated image is approved, keep it as the reference for later image-to-image prompts in the same series, so the series stays consistent.
