@@ -35,4 +35,12 @@ Other findings from the first review: the prompts were about 90% shared rules an
 - **Ignored:** "slightly off-square", flash, "one calm area about a quarter".
 - **Never stated before:** subject size, camera height, which edges cut what, a foreground layer.
 
-Composition test (Dec 2026): templates T2, T7 and T8, each with measured wording, a layout sketch as the input image, or a blurred composition reference, three variants each, without the sun references and graded afterwards. Results are added below when reviewed.
+Composition test (Dec 2026): templates T2, T7 and T8, each with measured wording, a layout sketch as the input image, or a blurred composition reference, three variants each, without the sun references and graded afterwards. Sheets and the harness are in `test-dec-2026/`.
+
+### Test results (first read)
+
+- **All three methods worked.** Composition now follows the template in 26 of 27 images, which never happened in earlier rounds. The biggest change wasn't the method but the pipeline: no sun-washed references attached, one concrete picture per prompt with measured layout words, and grading afterwards.
+- **T7 overhead desk:** high-from-behind view, the back as the biggest dark shape and a graphic at centre in all nine. The blurred reference gives the most diagonal desk and floor wedges; the sketch is close; measured wording is slightly flatter. Still tidier than comp-07.
+- **T8 three bands:** bins, wall and desk bands with a hanging sketch on the centre line in all nine. The sketch and blurred reference fill the desk band and crop at the edges like comp-08; measured wording pushes the objects right and leaves the left empty. Flash was asked for but they read as soft daylight. Sparser than comp-08.
+- **T2 material:** edge-to-edge in all nine; measured wording gives the most oblique diagonals (closest to comp-02); the sketch and reference arms are more frontal. The pink foam with drilled holes reads as cheese, which is a material choice, not a composition problem.
+- **Recommendation:** layout sketch plus measured wording as the default (rights-safe and reusable per template); blurred reference only for structure-only guidance where the sketch falls short.
