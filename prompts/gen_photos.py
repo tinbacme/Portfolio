@@ -43,12 +43,22 @@ Never: cluttered or busy scenes, multiple competing subjects, literal storytelli
 
 # Set-level rules from the Fable review: vary light and setting, avoid the repeated motifs.
 SHOT_RULES = (
-    "Light for this shot: high midday sun, one hard, crisp shadow, clean blue sky wherever sky is visible. "
-    "No golden hour, no orange or amber cast, no haze. No foreground plants or leaves and no dappled leaf "
-    "shadows unless the shot names them. Keep one clear saturated color accent from the scene itself. "
-    "Make the place look like its own region, not a generic Mediterranean or Greek-island set: no "
-    "whitewashed island walls, blue shutters or sea views unless the shot names them. Indoor shots stay "
-    "indoors. Render like 35mm film through a 50mm lens: soft, not wide-angle, not digitally crisp."
+    "Light for this shot: natural daylight, either soft window light or direct sun, never golden hour, "
+    "no orange or amber cast, no haze. No foreground plants or leaves and no dappled leaf shadows unless "
+    "the shot names them. Make the place look like its own region. Render like 35mm film through a "
+    "50mm lens: soft, not wide-angle, not digitally crisp."
+)
+
+# Composition direction (Dec 2026 feedback, from prompts/refs/composition/). Overrides the brief where they conflict.
+DIRECTION = (
+    "Composition direction, which takes priority over anything below that conflicts with it: an editorial "
+    "fashion-magazine photograph with character, not a lifestyle stock shot and not a lone object in empty "
+    "space. People are the subject, with real personality in their styling (hair, glasses, jewelry, "
+    "clothes) and an attitude: a calm, deadpan or wry look straight into the lens is good. Use bold, "
+    "deliberate framing: a centered frontal portrait, a tight close-up against a solid painted wall, a "
+    "tilted camera, an unexpected prop held like a sign, or a person sprawled casually in a chair. Detail "
+    "shots are tight, graphic crops that fill the frame with texture and repeating shapes, with no empty "
+    "space. Rooms feel personal and collected: art, books and objects with character."
 )
 
 L, P = "1536x1024", "1024x1536"  # landscape 3:2, portrait 2:3
@@ -56,32 +66,32 @@ L, P = "1536x1024", "1024x1536"  # landscape 3:2, portrait 2:3
 # One subject per shot: objects, tools, architecture and animals first; people only where the shot needs them.
 PHOTOS = {
     # Work moments: making, thinking and collaborating
-    "pw-01": (P, "An open sketchbook with pencil product sketches on a bare oak desk, a mechanical pencil across the page, one hard window shadow cutting diagonally across it, a white-washed brick wall behind. Accent: a cobalt-blue pencil."),
-    "pw-02": (L, "Indoors in a sunlit studio with pale grey concrete walls: a young South Asian woman in a cream linen shirt and a rust-red skirt pinning one single print to the wall, mid-motion, seen from the side, a hard rectangle of window light on the wall around her. Nothing else on the wall."),
-    "pw-03": (L, "Close-up of hands holding a paper phone prototype above a green cutting mat on a plain wooden table in hard midday sun, crisp shadows of the hands on the mat."),
-    "pw-04": (L, "Overhead view of three markers and a plain steel set square with no numbers or markings lying on a pale green tiled table in hard sun, short crisp shadows. Accent: one coral-red marker."),
-    "pw-05": (L, "A single wooden chair pulled out from a long empty oak work table in a bare, white-walled studio, one hard rectangle of window light on the concrete floor. Nothing else in the room."),
-    "pw-06": (L, "A small white 3D-printed prototype part standing on a sunlit concrete windowsill, a sharp shadow beside it, low brick rooftops and a clear blue sky beyond."),
-    "pw-07": (P, "An enamel desk lamp in mustard yellow on a plain pale wood desk against a white plaster wall, midday sun casting the lamp's crisp shadow on the wall. No monitor, nothing else on the desk."),
-    "pw-08": (P, "Indoors: a pale wooden shelf on a warm grey plaster wall holding a few white foam models, a hard band of window sun across them, the rest of the room in soft shade."),
-    "pw-09": (P, "An older Black man in a light blue shirt, seen slightly from behind and off-center, turning a small white 3D-printed phone mockup in his hands on a whitewashed rooftop terrace, mid-moment, not posed, not looking at the camera, no sunglasses."),
+    "pw-01": (P, "Centered, frontal, full-length portrait: a South Asian man in his 50s with a grey beard and thick black glasses, in an oversized cream cardigan and wide brown trousers, sitting square on a wooden stool in his studio, holding a big open sketchbook upright on his knee facing the camera, deadpan look into the lens, white wall with two pinned drawings behind."),
+    "pw-02": (L, "A young South Asian woman with a high bun and gold hoops, in a rust-red knit, sitting on a studio table with her legs crossed, holding a large paper phone prototype up beside her face like a sign, wry half-smile straight at the camera, concrete wall with pinned prints behind."),
+    "pw-03": (L, "Tight close-up filling the frame: two hands with chipped navy nail polish and silver rings folding a paper phone prototype, a green cutting mat edge-to-edge behind."),
+    "pw-04": (L, "Tight graphic overhead crop filling the frame: rows of dozens of colored markers lying side by side in a drawer, caps in cobalt, coral, ochre and sage, no empty space."),
+    "pw-05": (L, "Three designers leaning on a long studio table, shot straight on at table height: a tall Black woman with a shaved head and big silver earrings, a young East Asian man in a teal track jacket, and a white woman with a red bob in a wheelchair, all looking into the lens with calm, slightly amused faces."),
+    "pw-06": (L, "Tight close-up portrait: a young Black man with short twists and a small gold nose ring holding a white 3D-printed part up in front of one eye like a monocle, the other eye looking into the lens, solid ochre painted wall behind."),
+    "pw-07": (P, "Tilted camera, close: a young East Asian designer with long hair, round tortoiseshell glasses and a navy cap, in a teal nylon jacket, leaning into the frame beside the edge of a white monitor, grinning at the camera."),
+    "pw-08": (P, "Tight graphic crop filling the frame: stacked pale oak flat-file drawers, half open at different depths, paper prototypes and foam models peeking out, warm wood grain everywhere."),
+    "pw-09": (P, "Centered portrait: an older Black man with a white beard in a light blue work shirt and a canvas apron, standing in front of a pegboard wall of tools, arms crossed, holding a small 3D-printed phone mockup, steady look into the lens."),
     # Life moments: everyday life, big and small
-    "pl-01": (L, "A bicycle leaning against a faded ochre wall with dark wooden shutters on a quiet street in Hoi An, Vietnam, midday sun, the bike at the right edge of the frame with its crisp shadow on the wall, lots of wall to the left. No flowers."),
-    "pl-02": (L, "A single bowl of pho with chopsticks resting on top on a small blue plastic stool-table on a Saigon sidewalk in bright midday sun, steam rising, a soft out-of-focus shopfront with metal shutters behind. Close and simple, shot on a 50mm lens."),
-    "pl-03": (L, "A ceramic matcha bowl with a bamboo whisk on a pale stone counter in hard midday sun, one sharp curved shadow, a plain white tiled wall behind. No plants."),
-    "pl-04": (L, "A carry-on suitcase standing alone on a sun-baked cobbled sidewalk outside a pale blue guesthouse door in Lisbon, midday sun, one crisp shadow."),
-    "pl-05": (L, "A Vietnamese iced coffee with a metal phin filter on a small low red plastic table at a Hanoi sidewalk cafe, hard midday sun, a crisp shadow, an empty street softly out of focus behind with no people or vehicles."),
+    "pl-01": (L, "Close portrait against a solid terracotta painted wall: a young Vietnamese woman with a sleek bob and a bicycle helmet pushed back on her head, denim jacket, small gold hoops, calm direct look into the lens."),
+    "pl-02": (L, "A Vietnamese grandmother with silver hair in a floral blouse sitting very upright on a tiny blue plastic stool on a Saigon sidewalk, a bowl of pho in her lap, chopsticks raised, looking straight at the camera with a dry little smile."),
+    "pl-03": (L, "Tight close-up filling the frame: hands with a jade bangle whisking bright green matcha in a speckled ceramic bowl, frothy surface, the bowl's rim cropped by the frame."),
+    "pl-04": (L, "Full-length, centered: a tall Latino man in his 30s with a mustache, in a camel coat and white sneakers, sitting on an upright hard-shell suitcase on a Lisbon cobbled sidewalk in front of a pale blue door, looking into the lens."),
+    "pl-05": (L, "Tight graphic crop filling the frame: a row of Vietnamese iced coffees with metal phin filters on a red plastic tabletop, repeating shapes, condensation on the glasses."),
     # Hybrid moments: where work and life meet
-    "ph-01": (L, "A closed laptop with a paperback on top, on a pale wooden stool beside a tall sunlit window in a Copenhagen apartment, white walls, light oak floorboards, one hard window shadow across the floor."),
-    "ph-02": (L, "An East Asian woman in her 60s with silver hair, in a teal cardigan, turning a page of printed notes in an armchair in a Mexico City apartment with a terracotta tile floor and a dusty-pink plaster wall, seen from the side, mid-gesture, a single shaft of midday sun across her lap. Not posed."),
-    "ph-03": (L, "A closed notebook and a pen lying flat on a train's fold-down table by the window, hard sun across the table, green countryside blurring past outside."),
-    "ph-04": (L, "A pair of headphones and a small white 3D-printed prototype on a sunlit windowsill of blue-and-white tiles, crisp shadows, a whitewashed wall outside."),
+    "ph-01": (L, "A young Black woman with locs in an oversized white shirt sprawled sideways in a rattan lounge chair, legs over the armrest, laptop balanced on her knees, looking at the camera over the screen, a tall bookshelf of colorful books and ceramics behind."),
+    "ph-02": (L, "An East Asian woman in her 60s with a silver crop and big round glasses, in a teal cardigan, lounging sideways in a mustard armchair reading printed notes held up so they hide her mouth, eyes peeking over the pages at the camera, a collected living room with art behind."),
+    "ph-03": (L, "Tilted camera, close: an older Japanese man with white hair and wire glasses on a train, holding his open sketchbook up to the lens to show a drawing, a small proud smile, window light."),
+    "ph-04": (L, "Centered, frontal: a curvy Latina woman in her 30s with curly hair and big headphones around her neck, sitting cross-legged on a bed in a white-walled room, holding a small 3D-printed prototype up in both hands toward the lens, deadpan look."),
 }
 
 
 def call(key):
     size, shot = PHOTOS[key]
-    prompt = f"{REF_NOTE}Shot: {shot}\n{SHOT_RULES}\n\n{STYLE}"
+    prompt = f"{REF_NOTE}Shot: {shot}\n{DIRECTION}\n{SHOT_RULES}\n\n{STYLE}"
     t = time.time()
     if REFS and not os.environ.get("NO_REFS"):
         files = [("image[]", (os.path.basename(p), open(p, "rb"), "image/webp")) for p in REFS]
