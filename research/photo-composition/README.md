@@ -44,3 +44,9 @@ Composition test (Dec 2026): templates T2, T7 and T8, each with measured wording
 - **T8 three bands:** bins, wall and desk bands with a hanging sketch on the centre line in all nine. The sketch and blurred reference fill the desk band and crop at the edges like comp-08; measured wording pushes the objects right and leaves the left empty. Flash was asked for but they read as soft daylight. Sparser than comp-08.
 - **T2 material:** edge-to-edge in all nine; measured wording gives the most oblique diagonals (closest to comp-02); the sketch and reference arms are more frontal. The pink foam with drilled holes reads as cheese, which is a material choice, not a composition problem.
 - **Recommendation:** layout sketch plus measured wording as the default (rights-safe and reusable per template); blurred reference only for structure-only guidance where the sketch falls short.
+
+## Adapting the templates to new scenes (Dec 2026)
+
+Two new scenes, a man presenting and two people at a whiteboard, each on two compositions (T1 centred figure, a new layered view from behind the audience, T6 gap between systems, T4 tilted with a blank slab). First round: layouts held in 12 of 12, but only the T6 whiteboard shot read as editorial; the rest read as well-composed stock (performed gestures, actor faces, subjects too large, warm grade on indoor scenes, flash not delivered, three near-identical variants).
+
+Second round applied three fixes: one specific idea per frame from product-design work with absorbed or hidden faces; neutral light and a neutral grade (`prompts/refs/neutral`) with flash described by its evidence; sketches redrawn at template scale with irregular, real-looking detail, one deliberate version each. See `scenes-dec-2026/before_after.jpg`, the sketches and `scenes.py`.

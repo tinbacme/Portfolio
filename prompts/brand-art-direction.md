@@ -21,7 +21,7 @@ Art direction for photography and illustration in the Tin Le slide template, wit
 
 ## Photography
 
-> **Main image style (approved Dec 2026):** sun-washed film. This is the brand's image asset style: use it for every new photo or photographic asset. The approved set is `assets-kit/photos/*.webp` (graded) with ungraded sources in `assets-kit/photos/source/`. `gen_photos.py` and `grade_photos.py` produce this style by default.
+> **Main image style (approved Dec 2026):** sun-washed film, with two grades: sun-washed for sunlit and outdoor scenes (`prompts/refs/sunwashed`), and neutral for indoor daylight and flash scenes (`prompts/refs/neutral`, cleaner whites, deeper blacks). Composition is controlled with the templates and layout sketches in `research/photo-composition/`. This is the brand's image asset style: use it for every new photo or photographic asset. The approved set is `assets-kit/photos/*.webp` (graded) with ungraded sources in `assets-kit/photos/source/`. `gen_photos.py` and `grade_photos.py` produce this style by default.
 
 ### Overall direction
 

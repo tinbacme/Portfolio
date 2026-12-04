@@ -11,9 +11,12 @@ near-white highlights are pulled to the profile's white tint; coloured areas kee
 
     python3 prompts/grade_photos.py in.png [more.png ...] --out folder --profile film --camera
 
-Main style (the default): grade a whole set together toward the sun-washed reference photos,
-so the set matches them while each photo keeps its own character:
+Two grades:
+  sun-washed (default)  sunlit and outdoor scenes, matched to prompts/refs/sunwashed:
     python3 prompts/grade_photos.py pw-*.png pl-*.png ph-*.png --out folder
+  neutral               indoor daylight and flash scenes, matched to prompts/refs/neutral
+                        (cleaner whites, deeper blacks, brighter highlights):
+    python3 prompts/grade_photos.py scene-*.png --out folder --match-set prompts/refs/neutral
 """
 import argparse, os
 import numpy as np
