@@ -17,6 +17,9 @@ Two grades:
   neutral               indoor daylight and flash scenes, matched to prompts/refs/neutral
                         (cleaner whites, deeper blacks, brighter highlights):
     python3 prompts/grade_photos.py scene-*.png --out folder --match-set prompts/refs/neutral --clean
+  unify                 a mixed set (sunny outdoor + moody indoor): shared paper white, warm-neutral whites,
+                        deeper, less cyan skies, fine grain; each image keeps its own light
+    python3 prompts/grade_photos.py set/*.png --out folder --unify
   light touch           low-key, lamp-lit or strongly directional images: fine grain only, tone and colour untouched
     python3 prompts/grade_photos.py night-*.png --out folder --light-touch
   (--clean: contemporary digital look; no glow or vignette, fine grain near the references' level,
@@ -85,6 +88,29 @@ def grade(img, strength=0.8, profile="brandbook"):
     b2 = b2 * (1 - w) + (0.4 * b2 + 0.6 * P["hi_b"]) * w
     out = Image.fromarray(lab_to_srgb(np.stack([L2, a2, b2], -1)).reshape(rgb.shape).astype(np.uint8))
     return glow(out, P["glow"] * strength / 0.8) if P["glow"] else out
+
+
+def unify(img, paper_white=86.0, white_b=2.0, sky_chroma=0.8, sky_shift=-6.0, sky_depth=0.93):
+    """One shared finish for a mixed set that keeps each image's own light: set the paper-white level (L* p97) to a
+    common value without touching shadows, pull near-neutral highlights to a slightly warm neutral, and make cyan-blue
+    skies deeper and less cyan (lower chroma, hue nudged toward blue)."""
+    rgb = np.asarray(img.convert("RGB")).astype(float)
+    lab = srgb_to_lab(rgb.reshape(-1, 3))
+    L, a, b = lab[:, 0], lab[:, 1], lab[:, 2]
+    p97 = np.percentile(L, 97)
+    k = min(paper_white / max(p97, 1e-3), 1.03)            # bring bright images down to the shared white; barely lift dim ones
+    t = np.clip(L / max(p97, 1e-3), 0, 1) ** 2              # scale highlights, leave shadows alone
+    L2 = L * (1 + (k - 1) * t)
+    C = np.hypot(a, b); h = np.degrees(np.arctan2(b, a)) % 360
+    w = np.clip((L2 - 70) / 15, 0, 1) * np.clip(1 - C / 18, 0, 1)
+    a = a * (1 - 0.7 * w); b = b * (1 - 0.7 * w) + 0.7 * w * white_b
+    sky = ((h > 215) & (h < 290) & (C > 12)).astype(float)
+    L2 = L2 * (1 - sky * (1 - sky_depth))                    # deeper sky
+    C2 = np.hypot(a, b) * (1 - sky * (1 - sky_chroma))
+    h2 = np.radians((np.degrees(np.arctan2(b, a)) % 360) + sky * sky_shift * -1)
+    a, b = C2 * np.cos(h2), C2 * np.sin(h2)
+    out = lab_to_srgb(np.stack([L2, a, b], -1)).reshape(rgb.shape)
+    return Image.fromarray(out.astype(np.uint8))
 
 
 def camera_pass(img, grain=3.0, vignette=0.05, fringe=0.0, seed=0):
@@ -191,15 +217,21 @@ if __name__ == "__main__":
                     help="reference photos to grade the whole set toward (default: the main sun-washed style)")
     ap.add_argument("--profile", choices=sorted(PROFILES), help="legacy: grade each photo to a fixed profile instead of --match-set")
     ap.add_argument("--no-camera", dest="camera", action="store_false", help="skip the grain and vignette pass")
+    ap.add_argument("--unify", action="store_true", help="one shared finish for a mixed indoor/outdoor set: common paper white, "
+                    "slightly warm white point, deeper and less cyan skies, fine grain; keeps each image's own light")
     ap.add_argument("--light-touch", action="store_true", help="keep the generated tone, colour and light; add fine grain only "
                     "(for low-key, lamp-lit or strongly directional images that set matching would flatten)")
     ap.add_argument("--clean", action="store_true", help="contemporary digital look: no glow or vignette, fine grain only, "
                     "whites set to a slightly warm neutral, wood and skin saturation capped")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    plan = None if (args.profile or args.light_touch) else set_match_plan(args.files, args.match_set, args.strength)
+    plan = None if (args.profile or args.light_touch or args.unify) else set_match_plan(args.files, args.match_set, args.strength)
     for f in args.files:
         name = os.path.splitext(os.path.basename(f))[0]
+        if args.unify:
+            camera_pass(unify(Image.open(f)), grain=0.9, vignette=0.0).save(os.path.join(args.out, name + ".png"))
+            print(name, "graded")
+            continue
         if args.light_touch:
             camera_pass(Image.open(f).convert("RGB"), grain=0.9, vignette=0.0).save(os.path.join(args.out, name + ".png"))
             print(name, "graded")
