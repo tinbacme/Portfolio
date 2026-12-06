@@ -6,7 +6,7 @@
 |---|---|---|
 | w1 up-slab | Use | Editorial; concrete isn't Portland |
 | w2 carry-panel | Redo | Weightless "panel", model casting, ad look |
-| w3 hand-speaker | Fix | Wall shadow doesn't match on-camera flash; heavy vignette; hand paler than face |
+| w3 hand-speaker | Cut (Tin) | Rejected by Tin; review also flagged the mismatched flash shadow, heavy vignette and the hand paler than the face |
 | w4 ladder-prints | Fix | No cast shadow on the wall; LA planting; dull grey prints |
 | w5 window-shelf | Use | Best portrait; true window falloff |
 | l1 cycle | Use | Slight bike-ad feel |
@@ -24,3 +24,5 @@ Casting is well spread by ethnicity and age, but tidy and all slim. w2 and l4 re
 Borrowed well: worm's-eye angle, foreground object, sun rim and flare, sky as a seamless backdrop. Missed: bold head-to-toe colour blocking, wide-lens distortion and tilt, outdoor flash. Gloss leaked in through the cup-toward-lens trope, pairs, front fill, HDR foliage and skyline postcards.
 
 Top changes: (1) replace w2, l2, l3 and h1 with single-person, object-led frames on w1's recipe; (2) the no-fill rule and one grade across all twelve; (3) fix the physics in h2, w4 and w3, and de-duplicate the ponytail casting.
+
+**Tin's call after the review:** cut w3 as well. The replacements are now w2, w3, l2, l3 and h1.
