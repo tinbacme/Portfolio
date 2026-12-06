@@ -16,7 +16,8 @@ Two grades:
     python3 prompts/grade_photos.py pw-*.png pl-*.png ph-*.png --out folder
   neutral               indoor daylight and flash scenes, matched to prompts/refs/neutral
                         (cleaner whites, deeper blacks, brighter highlights):
-    python3 prompts/grade_photos.py scene-*.png --out folder --match-set prompts/refs/neutral
+    python3 prompts/grade_photos.py scene-*.png --out folder --match-set prompts/refs/neutral --clean
+  (--clean drops grain, vignette and glow, for a contemporary digital look.)
 """
 import argparse, os
 import numpy as np
@@ -181,13 +182,17 @@ if __name__ == "__main__":
                     help="reference photos to grade the whole set toward (default: the main sun-washed style)")
     ap.add_argument("--profile", choices=sorted(PROFILES), help="legacy: grade each photo to a fixed profile instead of --match-set")
     ap.add_argument("--no-camera", dest="camera", action="store_false", help="skip the grain and vignette pass")
+    ap.add_argument("--clean", action="store_true", help="contemporary digital look: no grain, vignette or highlight glow")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     plan = None if args.profile else set_match_plan(args.files, args.match_set, args.strength)
     for f in args.files:
         name = os.path.splitext(os.path.basename(f))[0]
-        out = apply_plan(Image.open(f), plan) if plan else grade(Image.open(f), strength=args.strength, profile=args.profile)
-        if args.camera:
+        if plan:
+            out = apply_plan(Image.open(f), plan, glow_amount=0 if args.clean else 0.12)
+        else:
+            out = grade(Image.open(f), strength=args.strength, profile=args.profile)
+        if args.camera and not args.clean:
             out = camera_pass(out)
         out.save(os.path.join(args.out, name + ".png"))
         print(name, "graded")

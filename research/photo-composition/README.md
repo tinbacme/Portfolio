@@ -50,3 +50,15 @@ Composition test (Dec 2026): templates T2, T7 and T8, each with measured wording
 Two new scenes, a man presenting and two people at a whiteboard, each on two compositions (T1 centred figure, a new layered view from behind the audience, T6 gap between systems, T4 tilted with a blank slab). First round: layouts held in 12 of 12, but only the T6 whiteboard shot read as editorial; the rest read as well-composed stock (performed gestures, actor faces, subjects too large, warm grade on indoor scenes, flash not delivered, three near-identical variants).
 
 Second round applied three fixes: one specific idea per frame from product-design work with absorbed or hidden faces; neutral light and a neutral grade (`prompts/refs/neutral`) with flash described by its evidence; sketches redrawn at template scale with irregular, real-looking detail, one deliberate version each. See `scenes-dec-2026/before_after.jpg`, the sketches and `scenes.py`.
+
+### Why the scenes looked old, and the contemporary fix
+
+The film wording in every prompt ("35mm film, slightly faded matte colour, soft fine grain") made the model render vintage film, and the dated styling (chore jackets, wool trousers, folding chairs, aluminium ladder) added to it; our grain and glow added a little more. Your neutral references are crisp contemporary digital and flash photos.
+
+| | Crispness | Grain | Colour | Whites (yellow +) |
+|---|---|---|---|---|
+| Neutral references | 56 | 0.14 | 13 | +3 |
+| Film wording + grain | 41 | 1.00 | 16 | −2 |
+| Contemporary wording + `--clean` grade | 53 | 0.00 | 15 | −4 |
+
+Indoor scenes now use contemporary digital wording, current styling and technology, and `grade_photos.py --match-set prompts/refs/neutral --clean` (no grain, vignette or glow). The sun-washed film look stays for sunlit outdoor scenes. Results and prompts are in `scenes-dec-2026/contemporary/`.
