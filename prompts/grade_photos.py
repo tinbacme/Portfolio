@@ -31,6 +31,10 @@ from PIL import Image
 
 PCT = [0, 5, 25, 50, 75, 95, 100]
 PROFILES = {
+    # Tin's bright-lifestyle board (prompts/refs/bright-lifestyle/tiles): bright, neutral whites, deep blacks, clean colour.
+    # Per-image use pulls every frame into the same range, so a mixed set reads as one.
+    "board": dict(L=np.array([0.0, 11.0, 40.7, 63.9, 84.0, 94.0, 98.0]), chroma=15.0, a=1.0, b=4.0, hi_b=1.0,
+                  k_range=(0.85, 1.25), glow=0.0),
     "film": dict(L=np.array([2.5, 19.4, 51.2, 70.9, 82.2, 87.6, 92.0]), chroma=16.7, a=3.7, b=12.5, hi_b=8.3,
                  k_range=(0.7, 1.6), glow=0.14),
     "brandbook": dict(L=np.array([0.0, 10.67, 41.1, 63.77, 79.96, 90.35, 99.93]), chroma=18.2, a=5.8, b=12.5,
