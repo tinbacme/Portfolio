@@ -17,6 +17,8 @@ Two grades:
   neutral               indoor daylight and flash scenes, matched to prompts/refs/neutral
                         (cleaner whites, deeper blacks, brighter highlights):
     python3 prompts/grade_photos.py scene-*.png --out folder --match-set prompts/refs/neutral --clean
+  light touch           low-key, lamp-lit or strongly directional images: fine grain only, tone and colour untouched
+    python3 prompts/grade_photos.py night-*.png --out folder --light-touch
   (--clean: contemporary digital look; no glow or vignette, fine grain near the references' level,
    slightly warm neutral whites, saturation capped so wood and skin don't go orange.)
 """
@@ -189,13 +191,19 @@ if __name__ == "__main__":
                     help="reference photos to grade the whole set toward (default: the main sun-washed style)")
     ap.add_argument("--profile", choices=sorted(PROFILES), help="legacy: grade each photo to a fixed profile instead of --match-set")
     ap.add_argument("--no-camera", dest="camera", action="store_false", help="skip the grain and vignette pass")
+    ap.add_argument("--light-touch", action="store_true", help="keep the generated tone, colour and light; add fine grain only "
+                    "(for low-key, lamp-lit or strongly directional images that set matching would flatten)")
     ap.add_argument("--clean", action="store_true", help="contemporary digital look: no glow or vignette, fine grain only, "
                     "whites set to a slightly warm neutral, wood and skin saturation capped")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    plan = None if args.profile else set_match_plan(args.files, args.match_set, args.strength)
+    plan = None if (args.profile or args.light_touch) else set_match_plan(args.files, args.match_set, args.strength)
     for f in args.files:
         name = os.path.splitext(os.path.basename(f))[0]
+        if args.light_touch:
+            camera_pass(Image.open(f).convert("RGB"), grain=0.9, vignette=0.0).save(os.path.join(args.out, name + ".png"))
+            print(name, "graded")
+            continue
         if plan:
             if args.clean:
                 out = apply_plan(Image.open(f), plan, glow_amount=0, knee=34.0, knee_slope=0.5, white_b=3.0)
