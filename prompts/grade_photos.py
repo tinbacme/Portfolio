@@ -17,7 +17,8 @@ Two grades:
   neutral               indoor daylight and flash scenes, matched to prompts/refs/neutral
                         (cleaner whites, deeper blacks, brighter highlights):
     python3 prompts/grade_photos.py scene-*.png --out folder --match-set prompts/refs/neutral --clean
-  (--clean drops grain, vignette and glow, for a contemporary digital look.)
+  (--clean: contemporary digital look; no glow or vignette, fine grain near the references' level,
+   slightly warm neutral whites, saturation capped so wood and skin don't go orange.)
 """
 import argparse, os
 import numpy as np
@@ -149,7 +150,7 @@ def set_match_plan(files, ref_dir, strength=0.85):
     return plan
 
 
-def apply_plan(img, plan, glow_amount=0.12, knee=42.0, knee_slope=0.65, max_mean_chroma=22.5):
+def apply_plan(img, plan, glow_amount=0.12, knee=42.0, knee_slope=0.65, max_mean_chroma=22.5, white_b=None):
     """Apply a set_match_plan. Saturation is capped two ways so accents survive without
     overshooting the references: a soft knee compresses chroma above `knee`, and no single
     image may average more chroma than `max_mean_chroma` (the most saturated reference)."""
@@ -168,6 +169,12 @@ def apply_plan(img, plan, glow_amount=0.12, knee=42.0, knee_slope=0.65, max_mean
     Ck *= min(1.0, max_mean_chroma / max(Ck.mean(), 1e-3))                 # per-image ceiling
     r = Ck / np.maximum(C2, 1e-3)
     a, b = a * r, b * r
+    if white_b is not None:
+        # white point: pull near-neutral highlights to a* 0 and b* = white_b (removes cool or cyan casts
+        # from projectors and screens without touching coloured objects)
+        w = np.clip((L2 - 65) / 15, 0, 1) * np.clip(1 - np.hypot(a, b) / 28, 0, 1)
+        a = a * (1 - 0.9 * w)
+        b = b * (1 - 0.9 * w) + 0.9 * w * white_b
     out = Image.fromarray(lab_to_srgb(np.stack([L2, a, b], -1)).reshape(rgb.shape).astype(np.uint8))
     return glow(out, glow_amount) if glow_amount else out
 
@@ -182,14 +189,19 @@ if __name__ == "__main__":
                     help="reference photos to grade the whole set toward (default: the main sun-washed style)")
     ap.add_argument("--profile", choices=sorted(PROFILES), help="legacy: grade each photo to a fixed profile instead of --match-set")
     ap.add_argument("--no-camera", dest="camera", action="store_false", help="skip the grain and vignette pass")
-    ap.add_argument("--clean", action="store_true", help="contemporary digital look: no grain, vignette or highlight glow")
+    ap.add_argument("--clean", action="store_true", help="contemporary digital look: no glow or vignette, fine grain only, "
+                    "whites set to a slightly warm neutral, wood and skin saturation capped")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     plan = None if args.profile else set_match_plan(args.files, args.match_set, args.strength)
     for f in args.files:
         name = os.path.splitext(os.path.basename(f))[0]
         if plan:
-            out = apply_plan(Image.open(f), plan, glow_amount=0 if args.clean else 0.12)
+            if args.clean:
+                out = apply_plan(Image.open(f), plan, glow_amount=0, knee=34.0, knee_slope=0.5, white_b=3.0)
+                out = camera_pass(out, grain=0.9, vignette=0.0)
+            else:
+                out = apply_plan(Image.open(f), plan, glow_amount=0.12)
         else:
             out = grade(Image.open(f), strength=args.strength, profile=args.profile)
         if args.camera and not args.clean:
