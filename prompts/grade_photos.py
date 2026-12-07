@@ -35,6 +35,9 @@ PROFILES = {
     # Per-image use pulls every frame into the same range, so a mixed set reads as one.
     "board": dict(L=np.array([0.0, 11.0, 40.7, 63.9, 84.0, 94.0, 98.0]), chroma=15.0, a=1.0, b=4.0, hi_b=1.0,
                   k_range=(0.85, 1.25), glow=0.0),
+    # board, brighter and softer: lifted shadows and mids, neutral whites (Tin: "too dark and harsh")
+    "board_bright": dict(L=np.array([0.0, 20.0, 50.0, 68.0, 86.0, 95.0, 98.0]), chroma=14.0, a=0.5, b=1.5, hi_b=0.0,
+                         k_range=(0.85, 1.2), glow=0.0),
     "film": dict(L=np.array([2.5, 19.4, 51.2, 70.9, 82.2, 87.6, 92.0]), chroma=16.7, a=3.7, b=12.5, hi_b=8.3,
                  k_range=(0.7, 1.6), glow=0.14),
     "brandbook": dict(L=np.array([0.0, 10.67, 41.1, 63.77, 79.96, 90.35, 99.93]), chroma=18.2, a=5.8, b=12.5,
